@@ -27,6 +27,8 @@
         <java.version>17</java.version>
         <!-- 1.21.4 ou mais nova: as anteriores não conversam com o Docker 29 (Docker Desktop atual) -->
         <testcontainers.version>1.21.4</testcontainers.version>
+        <!-- 1.17.5 ou mais nova: as anteriores não suportam Java 25 (o Mockito usa o Byte Buddy nos testes) -->
+        <byte-buddy.version>1.17.7</byte-buddy.version>
     </properties>
 
     <dependencies>
