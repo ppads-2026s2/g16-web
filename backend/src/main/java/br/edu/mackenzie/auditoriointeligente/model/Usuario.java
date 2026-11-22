@@ -45,6 +45,15 @@ public class Usuario {
     @Column(name = "criado_em", nullable = false)
     private Instant criadoEm;
 
+    /** Matrícula (RA) gravada no cartão do aluno: 8 dígitos. Nulo para quem ainda não informou. */
+    @Column(length = 20)
+    private String ra;
+
+    @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
+    @Column(nullable = false)
+    private ModalidadeAluno modalidade = ModalidadeAluno.PRESENCIAL;
+
     protected Usuario() {
     }
 
@@ -53,6 +62,23 @@ public class Usuario {
         this.email = normalizarEmail(email);
         this.papel = papel;
         this.criadoEm = Instant.now();
+    }
+
+    /**
+     * RA no formato guardado: só os dígitos. Aceita "1234-5678", " 12345678 " etc.
+     * Devolve null quando não há dígitos.
+     */
+    public static String normalizarRa(String ra) {
+        if (ra == null) {
+            return null;
+        }
+        String digitos = ra.replaceAll("[^0-9]", "");
+        return digitos.isEmpty() ? null : digitos;
+    }
+
+    /** RA válido no Mackenzie: exatamente 8 dígitos (depois de normalizar). */
+    public static boolean raValido(String raNormalizado) {
+        return raNormalizado != null && raNormalizado.matches("\\d{8}");
     }
 
     public static String normalizarEmail(String email) {
@@ -105,5 +131,25 @@ public class Usuario {
 
     public boolean temSenha() {
         return senhaHash != null;
+    }
+
+    public String getRa() {
+        return ra;
+    }
+
+    public void setRa(String ra) {
+        this.ra = normalizarRa(ra);
+    }
+
+    public ModalidadeAluno getModalidade() {
+        return modalidade;
+    }
+
+    public void setModalidade(ModalidadeAluno modalidade) {
+        this.modalidade = modalidade == null ? ModalidadeAluno.PRESENCIAL : modalidade;
+    }
+
+    public boolean isEad() {
+        return modalidade == ModalidadeAluno.EAD;
     }
 }

@@ -1,5 +1,6 @@
 package br.edu.mackenzie.auditoriointeligente.dto;
 
+import br.edu.mackenzie.auditoriointeligente.model.ModoParticipacao;
 import br.edu.mackenzie.auditoriointeligente.model.StatusInscricao;
 import br.edu.mackenzie.auditoriointeligente.model.TipoSessao;
 
@@ -29,6 +30,15 @@ public record MinhaInscricaoResponse(
         boolean eventoCancelado,
         String motivoCancelamentoEvento,
         String eventoImagemUrl,
-        String espacoImagemUrl
+        String espacoImagemUrl,
+        // ---- Sprint 4 ----
+        ModoParticipacao modo,
+        Instant entradaEm,
+        Instant saidaEm,
+        boolean presente,
+        boolean perdeuVaga,
+        int codigosInformados,
+        int codigosExigidos,
+        boolean podeInformarCodigo
 ) {
 }

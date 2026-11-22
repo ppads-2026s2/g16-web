@@ -22,6 +22,10 @@
 #   SUPABASE_URL               https://<id-do-projeto>.supabase.co
 #   SUPABASE_SERVICE_ROLE_KEY  chave service_role (só no servidor; nunca no front nem no Git)
 #   SUPABASE_BUCKET            bucket público das imagens (default: imagens)
+#
+# Sprint 4 (opcionais):
+#   SUPABASE_BUCKET_MATERIAIS  bucket PRIVADO dos materiais das sessões (default: materiais)
+#   TOLERANCIA_AGENDADOR       liga/desliga a liberação automática de vagas (default: true)
 
 server:
   port: ${PORT:8080}
@@ -55,12 +59,13 @@ spring:
       hibernate:
         format_sql: true
 
-  # Fotos de evento/espaço: até 5 MB por arquivo (a conferência fina fica no ImagemService).
-  # O pedido inteiro pode passar um pouco disso por causa do campo "pasta" e das bordas do multipart.
+  # Fotos de evento/espaço: até 5 MB (conferido no ImagemService). Materiais da sessão (Sprint 4):
+  # até 25 MB (conferido no MaterialService). Aqui fica o teto geral; o pedido inteiro pode passar
+  # um pouco do arquivo por causa dos outros campos e das bordas do multipart.
   servlet:
     multipart:
-      max-file-size: 5MB
-      max-request-size: 6MB
+      max-file-size: 25MB
+      max-request-size: 26MB
 
   flyway:
     enabled: true
@@ -86,6 +91,10 @@ app:
     supabase-url: ${SUPABASE_URL:}
     service-role-key: ${SUPABASE_SERVICE_ROLE_KEY:}
     bucket: ${SUPABASE_BUCKET:imagens}
+    bucket-materiais: ${SUPABASE_BUCKET_MATERIAIS:materiais}
+  tolerancia:
+    agendador-ativo: ${TOLERANCIA_AGENDADOR:true}
+    intervalo-ms: 60000
 
 logging:
   level:

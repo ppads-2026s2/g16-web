@@ -2,6 +2,7 @@ package br.edu.mackenzie.auditoriointeligente.service;
 
 import br.edu.mackenzie.auditoriointeligente.model.Evento;
 import br.edu.mackenzie.auditoriointeligente.model.Inscricao;
+import br.edu.mackenzie.auditoriointeligente.model.ModoParticipacao;
 import br.edu.mackenzie.auditoriointeligente.model.Sessao;
 import br.edu.mackenzie.auditoriointeligente.model.StatusInscricao;
 import br.edu.mackenzie.auditoriointeligente.model.Usuario;
@@ -46,12 +47,18 @@ import java.util.Set;
  *   <li><b>Prazo</b>: inscrever e cancelar só até a sessão começar.</li>
  *   <li><b>Extra</b>: depois que a sessão começa, o assistente pode registrar quem chegar na
  *       porta — mas só se ainda houver vaga; se não houver, "sala lotada".</li>
+ *   <li><b>Presencial x online</b> (Sprint 4): só a inscrição presencial ocupa vaga. Espaço físico
+ *       aceita só presencial; espaço online, só online (sem limite); no híbrido a pessoa escolhe.</li>
  * </ul>
  */
 @Service
 public class InscricaoService {
 
     static final Set<StatusInscricao> ATIVAS = EnumSet.of(StatusInscricao.CONFIRMADA, StatusInscricao.EM_ESPERA);
+
+    /** Situações em que a pessoa "ainda está na sessão" para quem atende a porta. */
+    static final Set<StatusInscricao> NA_PORTA =
+            EnumSet.of(StatusInscricao.CONFIRMADA, StatusInscricao.EM_ESPERA, StatusInscricao.AUSENTE);
 
     private final InscricaoRepository inscricaoRepository;
     private final SessaoRepository sessaoRepository;
@@ -73,9 +80,18 @@ public class InscricaoService {
     // Participante
     // ------------------------------------------------------------------
 
-    /** Confirma se houver vaga; senão, coloca no fim da fila de espera. */
+    /** Confirma se houver vaga; senão, coloca no fim da fila de espera. Modo: o padrão da sessão. */
     @Transactional
     public Inscricao inscrever(Long sessaoId, Long usuarioId) {
+        return inscrever(sessaoId, usuarioId, null, null);
+    }
+
+    /**
+     * Inscrição escolhendo o modo (presencial/online). Online não ocupa vaga, então é sempre
+     * confirmada. {@code registradaPorId}: o monitor que fez a inscrição na porta (ou null).
+     */
+    @Transactional
+    public Inscricao inscrever(Long sessaoId, Long usuarioId, ModoParticipacao modoDesejado, Long registradaPorId) {
         // Ordem fixa das travas (pessoa, depois sessão) para não haver deadlock entre inscrições.
         Usuario usuario = usuarioRepository.findComBloqueioById(usuarioId)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Usuário não encontrado: " + usuarioId));
@@ -96,12 +112,37 @@ public class InscricaoService {
                 });
         validarSemConflitoDeHorario(sessao, usuarioId);
 
-        long confirmadas = inscricaoRepository.countBySessaoIdAndStatus(sessaoId, StatusInscricao.CONFIRMADA);
+        ModoParticipacao modo = resolverModo(sessao, modoDesejado);
         Instant instante = clock.instant();
-        Inscricao nova = confirmadas < sessao.getVagas()
-                ? Inscricao.confirmada(sessao, usuario, instante)
-                : Inscricao.naFilaDeEspera(sessao, usuario, instante);
+        Inscricao nova;
+        if (modo == ModoParticipacao.ONLINE) {
+            nova = Inscricao.confirmada(sessao, usuario, instante);
+        } else {
+            long ocupadas = contarVagasOcupadas(sessaoId);
+            nova = ocupadas < sessao.getVagas()
+                    ? Inscricao.confirmada(sessao, usuario, instante)
+                    : Inscricao.naFilaDeEspera(sessao, usuario, instante);
+        }
+        nova.definirModo(modo);
+        if (registradaPorId != null) {
+            nova.marcarRegistradaPor(usuarioRepository.findById(registradaPorId)
+                    .orElseThrow(() -> new RecursoNaoEncontradoException("Usuário não encontrado: " + registradaPorId)));
+        }
         return inscricaoRepository.save(nova);
+    }
+
+    /** Modo padrão: presencial se a sessão aceitar; senão online. Pedido incompatível = erro. */
+    static ModoParticipacao resolverModo(Sessao sessao, ModoParticipacao desejado) {
+        Set<ModoParticipacao> permitidos = sessao.modosPermitidos();
+        if (desejado == null) {
+            return permitidos.contains(ModoParticipacao.PRESENCIAL) ? ModoParticipacao.PRESENCIAL : ModoParticipacao.ONLINE;
+        }
+        if (!permitidos.contains(desejado)) {
+            throw new IllegalArgumentException(desejado == ModoParticipacao.ONLINE
+                    ? "Esta sessão é só presencial: não há transmissão online."
+                    : "Esta sessão é só online: não há lugares na sala.");
+        }
+        return desejado;
     }
 
     /** O participante só cancela a própria inscrição, e só até a sessão começar. */
@@ -179,6 +220,19 @@ public class InscricaoService {
      */
     @Transactional
     public Inscricao registrarExtra(Long sessaoId, String email, String nome, Long assistenteId) {
+        return registrarExtra(sessaoId, email, nome, null, assistenteId);
+    }
+
+    /**
+     * Extra na porta identificado pelo RA (cartão/digitado) ou pelo e-mail.
+     * <ul>
+     *   <li>RA ou e-mail de uma conta: a inscrição fica ligada à conta. Se a pessoa estava na fila ou
+     *       tinha perdido a vaga (AUSENTE), a mesma inscrição volta a CONFIRMADA como extra.</li>
+     *   <li>Sem conta: exige o nome completo, e guarda RA e/ou e-mail.</li>
+     * </ul>
+     */
+    @Transactional
+    public Inscricao registrarExtra(Long sessaoId, String email, String nome, String ra, Long assistenteId) {
         Sessao sessao = travarSessao(sessaoId);
         Usuario assistente = usuarioRepository.findById(assistenteId)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Usuário não encontrado: " + assistenteId));
@@ -194,44 +248,86 @@ public class InscricaoService {
         if (sessao.jaTerminou(agora)) {
             throw new RegraDeNegocioException("Esta sessão já terminou.");
         }
+        if (!sessao.aceitaPresencial()) {
+            throw new RegraDeNegocioException("Esta sessão é só online: não há lugares na sala.");
+        }
 
-        long confirmadas = inscricaoRepository.countBySessaoIdAndStatus(sessaoId, StatusInscricao.CONFIRMADA);
-        if (confirmadas >= sessao.getVagas()) {
+        long ocupadas = contarVagasOcupadas(sessaoId);
+        if (ocupadas >= sessao.getVagas()) {
             throw new RegraDeNegocioException(
                     "Sala lotada: as " + sessao.getVagas() + " vagas desta sessão estão ocupadas.");
         }
 
+        String raNormalizado = Usuario.normalizarRa(ra);
         String emailNormalizado = Usuario.normalizarEmail(email);
         if (!StringUtils.hasText(emailNormalizado)) {
-            throw new IllegalArgumentException("Informe o e-mail da pessoa.");
+            emailNormalizado = null;
+        }
+        if (raNormalizado == null && emailNormalizado == null) {
+            throw new IllegalArgumentException(ra != null
+                    ? "RA inválido: informe os 8 dígitos da matrícula."
+                    : "Informe o e-mail da pessoa.");
+        }
+        if (raNormalizado != null && !Usuario.raValido(raNormalizado)) {
+            throw new IllegalArgumentException("RA inválido: informe os 8 dígitos da matrícula.");
         }
         Instant instante = clock.instant();
-        Optional<Usuario> comConta = usuarioRepository.findByEmailIgnoreCase(emailNormalizado);
+
+        Optional<Usuario> comConta = raNormalizado != null
+                ? usuarioRepository.findByRa(raNormalizado)
+                : Optional.empty();
+        if (comConta.isEmpty() && emailNormalizado != null) {
+            comConta = usuarioRepository.findByEmailIgnoreCase(emailNormalizado);
+        }
 
         if (comConta.isPresent()) {
             Usuario participante = comConta.get();
-            Optional<Inscricao> ativa = inscricaoRepository
-                    .findFirstBySessaoIdAndUsuarioIdAndStatusIn(sessaoId, participante.getId(), ATIVAS);
-            if (ativa.isPresent()) {
-                Inscricao existente = ativa.get();
-                if (existente.getStatus() == StatusInscricao.CONFIRMADA) {
-                    throw new RegraDeNegocioException(participante.getNome() + " já está inscrito(a) nesta sessão.");
-                }
-                // Estava na fila e chegou na porta com vaga sobrando: confirma como extra.
-                existente.confirmarComoExtra(assistente, instante);
-                return existente;
+            Optional<Inscricao> existente = inscricaoRepository
+                    .findFirstBySessaoIdAndUsuarioIdAndStatusIn(sessaoId, participante.getId(), NA_PORTA);
+            if (existente.isPresent()) {
+                return voltarParaSala(existente.get(), participante.getNome(), assistente, instante);
             }
             return inscricaoRepository.save(Inscricao.extraDeUsuario(sessao, participante, assistente, instante));
         }
 
         if (!StringUtils.hasText(nome)) {
-            throw new IllegalArgumentException("Esse e-mail não tem conta no sistema: informe também o nome da pessoa.");
+            throw new IllegalArgumentException(raNormalizado != null
+                    ? "Esse RA não tem conta no sistema: informe também o nome completo da pessoa."
+                    : "Esse e-mail não tem conta no sistema: informe também o nome da pessoa.");
         }
-        inscricaoRepository.findFirstBySessaoIdAndEmailExternoIgnoreCaseAndStatusIn(sessaoId, emailNormalizado, ATIVAS)
-                .ifPresent(existente -> {
-                    throw new RegraDeNegocioException(existente.getNomeExterno() + " já foi registrado(a) nesta sessão.");
-                });
-        return inscricaoRepository.save(Inscricao.extraSemConta(sessao, nome, emailNormalizado, assistente, instante));
+        if (raNormalizado != null) {
+            Optional<Inscricao> mesmoRa = inscricaoRepository
+                    .findFirstBySessaoIdAndRaExternoAndStatusIn(sessaoId, raNormalizado, NA_PORTA);
+            if (mesmoRa.isPresent()) {
+                return voltarParaSala(mesmoRa.get(), mesmoRa.get().getNomeExterno(), assistente, instante);
+            }
+        }
+        if (emailNormalizado != null) {
+            inscricaoRepository.findFirstBySessaoIdAndEmailExternoIgnoreCaseAndStatusIn(sessaoId, emailNormalizado, ATIVAS)
+                    .ifPresent(jaRegistrado -> {
+                        throw new RegraDeNegocioException(jaRegistrado.getNomeExterno() + " já foi registrado(a) nesta sessão.");
+                    });
+        }
+        return inscricaoRepository.save(
+                Inscricao.extraSemConta(sessao, nome, emailNormalizado, raNormalizado, assistente, instante));
+    }
+
+    /**
+     * A pessoa já tinha inscrição nesta sessão e está na porta (com vaga sobrando, já conferido):
+     * fila ou ausente → volta como extra; online (sessão híbrida) → passa para o presencial.
+     */
+    private Inscricao voltarParaSala(Inscricao existente, String nome, Usuario assistente, Instant instante) {
+        switch (existente.getStatus()) {
+            case EM_ESPERA, AUSENTE -> existente.reconfirmarComoExtra(assistente, instante);
+            case CONFIRMADA -> {
+                if (existente.getModo() != ModoParticipacao.ONLINE) {
+                    throw new RegraDeNegocioException(nome + " já está inscrito(a) nesta sessão.");
+                }
+                existente.definirModo(ModoParticipacao.PRESENCIAL);
+            }
+            default -> throw new IllegalStateException("Inscrição cancelada não volta para a sala.");
+        }
+        return existente;
     }
 
     // ------------------------------------------------------------------
@@ -250,8 +346,7 @@ public class InscricaoService {
         if (sessao.jaComecou(LocalDateTime.now(clock))) {
             return List.of();
         }
-        long confirmadas = inscricaoRepository.countBySessaoIdAndStatus(sessao.getId(), StatusInscricao.CONFIRMADA);
-        long vagasLivres = sessao.getVagas() - confirmadas;
+        long vagasLivres = sessao.getVagas() - contarVagasOcupadas(sessao.getId());
         if (vagasLivres <= 0) {
             return List.of();
         }
@@ -279,9 +374,10 @@ public class InscricaoService {
     // Consultas
     // ------------------------------------------------------------------
 
+    /** Confirmadas que ocupam vaga (presencial). */
     @Transactional(readOnly = true)
     public long contarConfirmadas(Long sessaoId) {
-        return inscricaoRepository.countBySessaoIdAndStatus(sessaoId, StatusInscricao.CONFIRMADA);
+        return contarVagasOcupadas(sessaoId);
     }
 
     @Transactional(readOnly = true)
@@ -331,35 +427,47 @@ public class InscricaoService {
         return resultado;
     }
 
-    /** Ocupação de várias sessões de uma vez (uma consulta só), para o catálogo e o dashboard. */
+    /** Ocupação de várias sessões de uma vez (duas consultas), para o catálogo, o dashboard e a porta. */
     @Transactional(readOnly = true)
     public Map<Long, OcupacaoSessao> ocupacaoPorSessao(Collection<Long> sessaoIds) {
+        // [0]=confirmadas presencial, [1]=extras, [2]=em espera, [3]=canceladas, [4]=online,
+        // [5]=ausentes, [6]=com presença registrada
         Map<Long, long[]> contagens = new HashMap<>();
         if (!sessaoIds.isEmpty()) {
             for (Object[] linha : inscricaoRepository.contarPorSessao(sessaoIds)) {
                 Long sessaoId = (Long) linha[0];
                 StatusInscricao status = (StatusInscricao) linha[1];
                 boolean extra = (Boolean) linha[2];
-                long quantidade = ((Number) linha[3]).longValue();
+                ModoParticipacao modo = (ModoParticipacao) linha[3];
+                long quantidade = ((Number) linha[4]).longValue();
 
-                // [0]=confirmadas, [1]=extras, [2]=em espera, [3]=canceladas
-                long[] c = contagens.computeIfAbsent(sessaoId, id -> new long[4]);
+                long[] c = contagens.computeIfAbsent(sessaoId, id -> new long[7]);
                 switch (status) {
                     case CONFIRMADA -> {
-                        c[0] += quantidade;
+                        if (modo == ModoParticipacao.ONLINE) {
+                            c[4] += quantidade;
+                        } else {
+                            c[0] += quantidade;
+                        }
                         if (extra) {
                             c[1] += quantidade;
                         }
                     }
                     case EM_ESPERA -> c[2] += quantidade;
                     case CANCELADA -> c[3] += quantidade;
+                    case AUSENTE -> c[5] += quantidade;
                 }
+            }
+            for (Object[] linha : inscricaoRepository.contarComEntradaPorSessao(sessaoIds, StatusInscricao.CONFIRMADA)) {
+                long[] c = contagens.computeIfAbsent((Long) linha[0], id -> new long[7]);
+                c[6] += ((Number) linha[1]).longValue();
             }
         }
         Map<Long, OcupacaoSessao> resultado = new HashMap<>();
         for (Long sessaoId : sessaoIds) {
             long[] c = contagens.get(sessaoId);
-            resultado.put(sessaoId, c == null ? OcupacaoSessao.VAZIA : new OcupacaoSessao(c[0], c[1], c[2], c[3]));
+            resultado.put(sessaoId, c == null ? OcupacaoSessao.VAZIA
+                    : new OcupacaoSessao(c[0], c[1], c[2], c[3], c[4], c[5], c[6]));
         }
         return resultado;
     }
@@ -367,6 +475,12 @@ public class InscricaoService {
     // ------------------------------------------------------------------
     // Internos
     // ------------------------------------------------------------------
+
+    /** Vagas da sala em uso: confirmadas no presencial (online não ocupa vaga; ausente liberou a dela). */
+    long contarVagasOcupadas(Long sessaoId) {
+        return inscricaoRepository.countBySessaoIdAndStatusAndModo(
+                sessaoId, StatusInscricao.CONFIRMADA, ModoParticipacao.PRESENCIAL);
+    }
 
     private Sessao travarSessao(Long sessaoId) {
         return sessaoRepository.findComBloqueioById(sessaoId)
@@ -390,7 +504,7 @@ public class InscricaoService {
         if (!inscricao.isAtiva()) {
             throw new RegraDeNegocioException("Esta inscrição já está cancelada.");
         }
-        boolean ocupavaVaga = inscricao.getStatus() == StatusInscricao.CONFIRMADA;
+        boolean ocupavaVaga = inscricao.ocupaVaga();
         inscricao.cancelar(clock.instant());
         if (ocupavaVaga) {
             promoverFila(inscricao.getSessao());

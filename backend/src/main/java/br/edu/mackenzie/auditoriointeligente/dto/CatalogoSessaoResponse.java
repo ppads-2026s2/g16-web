@@ -1,5 +1,7 @@
 package br.edu.mackenzie.auditoriointeligente.dto;
 
+import java.math.BigDecimal;
+import br.edu.mackenzie.auditoriointeligente.model.ModoParticipacao;
 import br.edu.mackenzie.auditoriointeligente.model.StatusInscricao;
 import br.edu.mackenzie.auditoriointeligente.model.TipoEspaco;
 import br.edu.mackenzie.auditoriointeligente.model.TipoSessao;
@@ -37,6 +39,11 @@ public record CatalogoSessaoResponse(
         String espacoImagemUrl,
         String organizadorNome,
         String predioNome,
-        String campusNome
+        String campusNome,
+        // ---- Sprint 4 ----
+        boolean aceitaPresencial,
+        boolean aceitaOnline,
+        ModoParticipacao meuModo,
+        BigDecimal cargaHoraria
 ) {
 }

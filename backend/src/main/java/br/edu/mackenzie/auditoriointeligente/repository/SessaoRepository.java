@@ -74,4 +74,19 @@ public interface SessaoRepository extends JpaRepository<Sessao, Long> {
     @Query("select s from Sessao s where s.evento.status <> :cancelado "
             + "and s.dataInicio <= :dia and s.dataFim >= :dia order by s.horaInicio")
     List<Sessao> findDoDia(@Param("dia") LocalDate dia, @Param("cancelado") StatusEvento cancelado);
+
+    /** Sessões com tolerância ligada e vagas ainda não liberadas, de eventos não cancelados (agendador). */
+    @Query("select s from Sessao s where s.toleranciaAtiva = true and s.vagasLiberadasEm is null "
+            + "and s.evento.status <> :cancelado and s.dataInicio <= :hoje and s.dataFim >= :hoje")
+    List<Sessao> findComToleranciaPendente(@Param("hoje") LocalDate hoje, @Param("cancelado") StatusEvento cancelado);
+
+    /**
+     * Sessões do monitor na porta: de eventos não cancelados que acontecem entre ontem e amanhã
+     * (a janela exata, 30 min antes até o fim, é conferida em Java).
+     */
+    @Query("select s from Sessao s join fetch s.evento e left join fetch s.espaco "
+            + "where e.status <> :cancelado and s.dataInicio <= :ate and s.dataFim >= :de "
+            + "order by s.dataInicio, s.horaInicio")
+    List<Sessao> findEntreDatas(@Param("de") LocalDate de, @Param("ate") LocalDate ate,
+                                @Param("cancelado") StatusEvento cancelado);
 }

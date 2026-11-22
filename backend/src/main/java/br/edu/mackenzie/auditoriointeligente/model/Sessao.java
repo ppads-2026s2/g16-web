@@ -1,8 +1,14 @@
 package br.edu.mackenzie.auditoriointeligente.model;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.Duration;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.util.EnumSet;
+import java.util.Set;
 
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
@@ -21,6 +27,9 @@ import jakarta.persistence.Table;
 @Entity
 @Table(name = "sessao")
 public class Sessao {
+
+    /** A porta (registro de presença no app do monitor) abre este tempo antes do início. */
+    public static final int MINUTOS_ANTES_PARA_ABRIR_PORTA = 30;
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -72,6 +81,27 @@ public class Sessao {
     // SessaoService a cada criar()/atualizar(), nunca definido "à mão" pelo controller.
     @Column(name = "participa_de_conflito", nullable = false)
     private boolean participaDeConflito = true;
+
+    // ---- Sprint 4 ----
+
+    /** Tolerância de atraso: passado esse tempo do início, quem não chegou perde a vaga. */
+    @Column(name = "tolerancia_ativa", nullable = false)
+    private boolean toleranciaAtiva = false;
+
+    @Column(name = "tolerancia_minutos")
+    private Integer toleranciaMinutos;
+
+    /** Quando as vagas de quem não chegou foram liberadas (automático ou pelo botão). */
+    @Column(name = "vagas_liberadas_em")
+    private Instant vagasLiberadasEm;
+
+    /** Horas que vão no certificado. Nulo = usa a duração da sessão. */
+    @Column(name = "carga_horaria", precision = 5, scale = 1)
+    private BigDecimal cargaHoraria;
+
+    /** Quantos códigos diferentes o participante online precisa digitar para ter presença. */
+    @Column(name = "codigos_exigidos", nullable = false)
+    private int codigosExigidos = 1;
 
     protected Sessao() {
     }
@@ -193,6 +223,103 @@ public class Sessao {
 
     public void setParticipaDeConflito(boolean participaDeConflito) {
         this.participaDeConflito = participaDeConflito;
+    }
+
+    public boolean isToleranciaAtiva() {
+        return toleranciaAtiva;
+    }
+
+    public Integer getToleranciaMinutos() {
+        return toleranciaMinutos;
+    }
+
+    /** Liga (minutos entre 1 e 240) ou desliga (ativa = false) a tolerância de atraso. */
+    public void definirTolerancia(boolean ativa, Integer minutos) {
+        if (ativa && (minutos == null || minutos < 1 || minutos > 240)) {
+            throw new IllegalArgumentException("Informe a tolerância em minutos (de 1 a 240).");
+        }
+        this.toleranciaAtiva = ativa;
+        this.toleranciaMinutos = ativa ? minutos : (minutos != null && minutos >= 1 && minutos <= 240 ? minutos : null);
+    }
+
+    public Instant getVagasLiberadasEm() {
+        return vagasLiberadasEm;
+    }
+
+    public void marcarVagasLiberadas(Instant agora) {
+        this.vagasLiberadasEm = agora;
+    }
+
+    public boolean isVagasLiberadas() {
+        return vagasLiberadasEm != null;
+    }
+
+    public BigDecimal getCargaHoraria() {
+        return cargaHoraria;
+    }
+
+    public void setCargaHoraria(BigDecimal cargaHoraria) {
+        if (cargaHoraria != null && (cargaHoraria.signum() <= 0 || cargaHoraria.compareTo(new BigDecimal("999")) > 0)) {
+            throw new IllegalArgumentException("A carga horária precisa ser maior que zero (em horas, ex.: 1.5).");
+        }
+        this.cargaHoraria = cargaHoraria == null ? null : cargaHoraria.setScale(1, RoundingMode.HALF_UP);
+    }
+
+    /** Carga horária do certificado: a informada ou, se não houver, a duração (arredondada a meia hora). */
+    public BigDecimal getCargaHorariaEfetiva() {
+        if (cargaHoraria != null) {
+            return cargaHoraria;
+        }
+        long minutos = Duration.between(getPeriodoInicio(), getPeriodoFim()).toMinutes();
+        long meiasHoras = Math.max(1, Math.round(minutos / 30.0));
+        return BigDecimal.valueOf(meiasHoras).divide(BigDecimal.valueOf(2)).setScale(1, RoundingMode.HALF_UP);
+    }
+
+    public int getCodigosExigidos() {
+        return codigosExigidos;
+    }
+
+    public void setCodigosExigidos(int codigosExigidos) {
+        if (codigosExigidos < 1 || codigosExigidos > 10) {
+            throw new IllegalArgumentException("A quantidade de códigos exigidos deve ser de 1 a 10.");
+        }
+        this.codigosExigidos = codigosExigidos;
+    }
+
+    /** Modos de participação que o espaço permite (sem espaço, presencial). */
+    public Set<ModoParticipacao> modosPermitidos() {
+        TipoEspaco tipoEspaco = espaco != null ? espaco.getTipo() : TipoEspaco.FISICO;
+        return switch (tipoEspaco) {
+            case FISICO -> EnumSet.of(ModoParticipacao.PRESENCIAL);
+            case ONLINE -> EnumSet.of(ModoParticipacao.ONLINE);
+            case HIBRIDO -> EnumSet.of(ModoParticipacao.PRESENCIAL, ModoParticipacao.ONLINE);
+        };
+    }
+
+    public boolean aceitaPresencial() {
+        return modosPermitidos().contains(ModoParticipacao.PRESENCIAL);
+    }
+
+    public boolean aceitaOnline() {
+        return modosPermitidos().contains(ModoParticipacao.ONLINE);
+    }
+
+    /**
+     * Porta aberta para registro de presença: de 30 minutos antes do início até o fim.
+     */
+    public boolean portaAberta(LocalDateTime agora) {
+        return !agora.isBefore(getPeriodoInicio().minusMinutes(MINUTOS_ANTES_PARA_ABRIR_PORTA)) && !jaTerminou(agora);
+    }
+
+    /** Momento em que a tolerância termina (nulo se não houver tolerância). */
+    public LocalDateTime fimDaTolerancia() {
+        return toleranciaAtiva && toleranciaMinutos != null ? getPeriodoInicio().plusMinutes(toleranciaMinutos) : null;
+    }
+
+    /** A tolerância está ativa, já acabou e as vagas ainda não foram liberadas. */
+    public boolean deveLiberarVagasAutomaticamente(LocalDateTime agora) {
+        LocalDateTime fim = fimDaTolerancia();
+        return fim != null && !isVagasLiberadas() && !agora.isBefore(fim) && !jaTerminou(agora);
     }
 
     /** Início do período completo da sessão, combinando data + hora. */

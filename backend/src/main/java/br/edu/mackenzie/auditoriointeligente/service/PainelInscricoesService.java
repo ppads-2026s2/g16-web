@@ -17,6 +17,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
+import br.edu.mackenzie.auditoriointeligente.model.ModoParticipacao;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -81,7 +83,17 @@ public class PainelInscricoesService {
                             evento.isCancelado(),
                             evento.getMotivoCancelamento(),
                             evento.getImagemUrl(),
-                            sessao.getEspaco() != null ? sessao.getEspaco().getImagemUrl() : null);
+                            sessao.getEspaco() != null ? sessao.getEspaco().getImagemUrl() : null,
+                            inscricao.getModo(),
+                            inscricao.getEntradaEm(),
+                            inscricao.getSaidaEm(),
+                            inscricao.isPresente(),
+                            inscricao.getStatus() == StatusInscricao.AUSENTE,
+                            inscricao.getCodigosInformados(),
+                            sessao.getCodigosExigidos(),
+                            inscricao.getStatus() == StatusInscricao.CONFIRMADA
+                                    && inscricao.getModo() == ModoParticipacao.ONLINE
+                                    && sessao.portaAberta(agora));
                 })
                 .toList();
     }
@@ -123,7 +135,9 @@ public class PainelInscricoesService {
                         sessao.getDataInicio(), sessao.getHoraInicio(), sessao.getDataFim(), sessao.getHoraFim(),
                         sessao.getEspaco() != null ? sessao.getEspaco().getNome() : null,
                         sessao.getVagas(), o.confirmadas(), o.extras(), o.emEspera(), o.canceladas(),
-                        o.vagasRestantes(sessao.getVagas()), MomentoSessao.de(sessao, agora)));
+                        o.vagasRestantes(sessao.getVagas()), MomentoSessao.de(sessao, agora),
+                        o.online(), o.ausentes(), o.comPresenca(), sessao.isToleranciaAtiva(),
+                        sessao.getToleranciaMinutos(), sessao.isVagasLiberadas()));
             }
             int ocupacaoPercentual = vagas == 0 ? 0 : (int) Math.round(100.0 * confirmadas / vagas);
             resultado.add(new DashboardEventoResponse(
@@ -153,20 +167,7 @@ public class PainelInscricoesService {
     private List<InscricaoGestaoResponse> paraGestao(List<Inscricao> inscricoes, StatusInscricao status) {
         return inscricoes.stream()
                 .filter(i -> status == null || i.getStatus() == status)
-                .map(i -> new InscricaoGestaoResponse(
-                        i.getId(),
-                        i.getSessao().getId(),
-                        i.getSessao().getTitulo(),
-                        i.getNomeParticipante(),
-                        i.getEmailParticipante(),
-                        i.getUsuario() != null,
-                        i.getStatus(),
-                        i.isExtra(),
-                        inscricaoService.posicaoNaFila(i),
-                        i.getCriadaEm(),
-                        i.getConfirmadaEm(),
-                        i.getCanceladaEm(),
-                        i.getRegistradaPor() != null ? i.getRegistradaPor().getNome() : null))
+                .map(i -> InscricaoGestaoResponse.de(i, inscricaoService.posicaoNaFila(i)))
                 .toList();
     }
 
@@ -174,11 +175,18 @@ public class PainelInscricoesService {
     // Assistente
     // ------------------------------------------------------------------
 
-    /** Sessões de hoje, com a indicação de onde ainda dá para registrar extra. */
+    /**
+     * Sessões do monitor: as que acontecem hoje e as que estão com a porta aberta agora
+     * (30 min antes do início até o fim — cobre sessão que começa logo depois da meia-noite).
+     */
     @Transactional(readOnly = true)
     public List<AssistenteSessaoResponse> sessoesDoDia() {
         LocalDateTime agora = LocalDateTime.now(clock);
-        List<Sessao> sessoes = sessaoRepository.findDoDia(agora.toLocalDate(), StatusEvento.CANCELADO);
+        LocalDate hoje = agora.toLocalDate();
+        List<Sessao> sessoes = sessaoRepository.findEntreDatas(hoje.minusDays(1), hoje.plusDays(1), StatusEvento.CANCELADO)
+                .stream()
+                .filter(s -> s.portaAberta(agora) || (!s.getDataInicio().isAfter(hoje) && !s.getDataFim().isBefore(hoje)))
+                .toList();
         Map<Long, OcupacaoSessao> ocupacao = inscricaoService.ocupacaoPorSessao(
                 sessoes.stream().map(Sessao::getId).toList());
 
@@ -186,21 +194,33 @@ public class PainelInscricoesService {
                 .map(sessao -> {
                     OcupacaoSessao o = ocupacao.get(sessao.getId());
                     MomentoSessao momento = MomentoSessao.de(sessao, agora);
-                    boolean lotada = o.lotada(sessao.getVagas());
+                    boolean portaAberta = sessao.portaAberta(agora);
+                    boolean lotada = !sessao.aceitaPresencial() || o.lotada(sessao.getVagas());
                     boolean podeRegistrar = momento == MomentoSessao.EM_ANDAMENTO && !lotada;
+                    boolean podeInscrever = momento == MomentoSessao.FUTURA && portaAberta
+                            && sessao.getEvento().aceitaInscricoes(hoje);
+                    long vagasRestantes = sessao.aceitaPresencial() ? o.vagasRestantes(sessao.getVagas()) : 0;
                     String situacao = switch (momento) {
-                        case FUTURA -> "Ainda não começou — o registro de extras abre no início da sessão.";
+                        case FUTURA -> portaAberta
+                                ? "Porta aberta — registre a presença dos inscritos. Extras só depois do início."
+                                : "Ainda não começou — a porta abre 30 minutos antes do início.";
                         case ENCERRADA -> "Sessão encerrada.";
-                        case EM_ANDAMENTO -> lotada
-                                ? "Sala lotada — não é possível registrar extras."
-                                : "Em andamento — " + o.vagasRestantes(sessao.getVagas()) + " vaga(s) livre(s).";
+                        case EM_ANDAMENTO -> !sessao.aceitaPresencial()
+                                ? "Em andamento — sessão só online."
+                                : lotada
+                                    ? "Sala lotada — não é possível registrar extras."
+                                    : "Em andamento — " + vagasRestantes + " vaga(s) livre(s).";
                     };
                     return new AssistenteSessaoResponse(
                             sessao.getId(), sessao.getTitulo(), sessao.getEvento().getTitulo(),
                             sessao.getDataInicio(), sessao.getHoraInicio(), sessao.getDataFim(), sessao.getHoraFim(),
                             sessao.getEspaco() != null ? sessao.getEspaco().getNome() : null,
-                            sessao.getVagas(), o.confirmadas(), o.extras(), o.vagasRestantes(sessao.getVagas()),
-                            momento, podeRegistrar, situacao);
+                            sessao.getVagas(), o.confirmadas(), o.extras(), vagasRestantes,
+                            momento, podeRegistrar, situacao,
+                            portaAberta, podeInscrever, o.comPresenca(), o.online(), o.ausentes(), o.emEspera(),
+                            sessao.aceitaPresencial(), sessao.aceitaOnline(), sessao.aceitaOnline() && portaAberta,
+                            sessao.isToleranciaAtiva(), sessao.getToleranciaMinutos(), sessao.fimDaTolerancia(),
+                            sessao.isVagasLiberadas());
                 })
                 .toList();
     }

@@ -1,5 +1,6 @@
 package br.edu.mackenzie.auditoriointeligente.service;
 
+import br.edu.mackenzie.auditoriointeligente.model.ModalidadeAluno;
 import br.edu.mackenzie.auditoriointeligente.model.PapelUsuario;
 import br.edu.mackenzie.auditoriointeligente.model.Usuario;
 import br.edu.mackenzie.auditoriointeligente.repository.UsuarioRepository;
@@ -31,7 +32,44 @@ public class UsuarioService {
         this.passwordEncoder = passwordEncoder;
     }
 
-    /** Autocadastro: quem se cadastra sozinho é sempre PARTICIPANTE. */
+    /** Autocadastro: quem se cadastra sozinho é sempre PARTICIPANTE. Sprint 4: com RA e modalidade. */
+    @Transactional
+    public Usuario cadastrarParticipante(String nome, String email, String senha, String ra, ModalidadeAluno modalidade) {
+        String raNormalizado = validarRaDisponivel(ra, null);
+        Usuario usuario = cadastrarParticipante(nome, email, senha);
+        usuario.setRa(raNormalizado);
+        usuario.setModalidade(modalidade);
+        return usuario;
+    }
+
+    /** RA e modalidade da própria conta (ou de outra, pelo organizador). RA vazio mantém o atual. */
+    @Transactional
+    public Usuario atualizarPerfil(Long usuarioId, String ra, ModalidadeAluno modalidade) {
+        Usuario usuario = buscarPorId(usuarioId);
+        if (StringUtils.hasText(ra)) {
+            usuario.setRa(validarRaDisponivel(ra, usuarioId));
+        }
+        if (modalidade != null) {
+            usuario.setModalidade(modalidade);
+        }
+        return usuario;
+    }
+
+    /** Confere o formato (8 dígitos) e se nenhuma outra conta usa o RA. Devolve o RA só com dígitos. */
+    String validarRaDisponivel(String ra, Long donoAtualId) {
+        String normalizado = Usuario.normalizarRa(ra);
+        if (!Usuario.raValido(normalizado)) {
+            throw new IllegalArgumentException("RA inválido: informe os 8 dígitos da matrícula (o número do cartão).");
+        }
+        usuarioRepository.findByRa(normalizado).ifPresent(outro -> {
+            if (!outro.getId().equals(donoAtualId)) {
+                throw new RegraDeNegocioException("Já existe uma conta com o RA " + normalizado + ".");
+            }
+        });
+        return normalizado;
+    }
+
+    /** Autocadastro sem RA (usado internamente e nos testes; a API exige RA). */
     @Transactional
     public Usuario cadastrarParticipante(String nome, String email, String senha) {
         String emailNormalizado = Usuario.normalizarEmail(email);

@@ -3,6 +3,7 @@ package br.edu.mackenzie.auditoriointeligente.service;
 import br.edu.mackenzie.auditoriointeligente.model.Espaco;
 import br.edu.mackenzie.auditoriointeligente.model.Evento;
 import br.edu.mackenzie.auditoriointeligente.model.Inscricao;
+import br.edu.mackenzie.auditoriointeligente.model.ModoParticipacao;
 import br.edu.mackenzie.auditoriointeligente.model.PapelUsuario;
 import br.edu.mackenzie.auditoriointeligente.model.Sessao;
 import br.edu.mackenzie.auditoriointeligente.model.StatusInscricao;
@@ -339,7 +340,8 @@ class InscricaoServiceTest {
     }
 
     private void quantidadeDeConfirmadas(long quantidade) {
-        when(inscricaoRepository.countBySessaoIdAndStatus(SESSAO_ID, StatusInscricao.CONFIRMADA)).thenReturn(quantidade);
+        when(inscricaoRepository.countBySessaoIdAndStatusAndModo(
+                SESSAO_ID, StatusInscricao.CONFIRMADA, ModoParticipacao.PRESENCIAL)).thenReturn(quantidade);
     }
 
     private Usuario usuario(Long id, String nome, String email, PapelUsuario papel) {

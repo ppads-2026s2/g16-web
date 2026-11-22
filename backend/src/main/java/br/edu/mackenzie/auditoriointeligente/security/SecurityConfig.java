@@ -37,7 +37,9 @@ import java.util.List;
  *   <li>Público: cadastro, login e "o login Microsoft está ligado?".</li>
  *   <li>ORGANIZADOR: cadastros (campi, prédios, espaços, eventos, sessões), envio de imagens,
  *       disponibilidade de locais, gestão das inscrições e dashboard, usuários/papéis.</li>
- *   <li>ASSISTENTE (e organizador): registro de extras na porta do evento.</li>
+ *   <li>ASSISTENTE (e organizador): porta do evento — presença pelo cartão/RA, extras, inscrição na
+ *       hora, busca por nome e códigos de presença online.</li>
+ *   <li>Público (GET /api/publico/**): validação e PDF do certificado pelo código.</li>
  *   <li>Qualquer pessoa logada: catálogo, organizadores, inscrever/cancelar, "Minhas inscrições",
  *       notificações.</li>
  * </ul>
@@ -60,6 +62,8 @@ public class SecurityConfig {
                 .authorizeHttpRequests(regras -> regras
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers("/api/auth/login", "/api/auth/cadastro", "/api/auth/microsoft").permitAll()
+                        // Sprint 4: validação pública do certificado (QR Code) e download do PDF pelo código.
+                        .requestMatchers(HttpMethod.GET, "/api/publico/**").permitAll()
                         .requestMatchers(
                                 "/api/campi/**", "/api/predios/**", "/api/espacos/**",
                                 "/api/eventos/**", "/api/sessoes/**", "/api/imagens/**",
@@ -103,6 +107,8 @@ public class SecurityConfig {
         config.setAllowedOriginPatterns(Arrays.stream(origens.split(",")).map(String::trim).toList());
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(List.of("*"));
+        // O front lê o nome do arquivo dos relatórios (CSV/PDF) e dos certificados.
+        config.setExposedHeaders(List.of("Content-Disposition"));
 
         UrlBasedCorsConfigurationSource fonte = new UrlBasedCorsConfigurationSource();
         fonte.registerCorsConfiguration("/api/**", config);

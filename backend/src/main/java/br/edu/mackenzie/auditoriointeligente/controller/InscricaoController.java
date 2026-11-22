@@ -1,6 +1,10 @@
 package br.edu.mackenzie.auditoriointeligente.controller;
 
+import br.edu.mackenzie.auditoriointeligente.dto.InformarCodigoRequest;
+import br.edu.mackenzie.auditoriointeligente.dto.InformarCodigoResponse;
 import br.edu.mackenzie.auditoriointeligente.dto.InscricaoRequest;
+import br.edu.mackenzie.auditoriointeligente.model.ModoParticipacao;
+import br.edu.mackenzie.auditoriointeligente.service.presenca.CodigoPresencaService;
 import br.edu.mackenzie.auditoriointeligente.dto.InscricaoResponse;
 import br.edu.mackenzie.auditoriointeligente.dto.MinhaInscricaoResponse;
 import br.edu.mackenzie.auditoriointeligente.model.Inscricao;
@@ -30,28 +34,42 @@ public class InscricaoController {
 
     private final InscricaoService inscricaoService;
     private final PainelInscricoesService painelService;
+    private final CodigoPresencaService codigoPresencaService;
 
-    public InscricaoController(InscricaoService inscricaoService, PainelInscricoesService painelService) {
+    public InscricaoController(InscricaoService inscricaoService, PainelInscricoesService painelService,
+                               CodigoPresencaService codigoPresencaService) {
         this.inscricaoService = inscricaoService;
         this.painelService = painelService;
+        this.codigoPresencaService = codigoPresencaService;
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public InscricaoResponse inscrever(@AuthenticationPrincipal Jwt jwt, @RequestBody @Valid InscricaoRequest request) {
-        Inscricao inscricao = inscricaoService.inscrever(request.sessaoId(), UsuarioLogado.id(jwt));
+        Inscricao inscricao = inscricaoService.inscrever(request.sessaoId(), UsuarioLogado.id(jwt), request.modo(), null);
         Integer posicao = inscricaoService.posicaoNaFila(inscricao);
         String mensagem = inscricao.getStatus() == StatusInscricao.CONFIRMADA
-                ? "Inscrição confirmada!"
+                ? (inscricao.getModo() == ModoParticipacao.ONLINE
+                    ? "Inscrição confirmada para assistir online! Durante a transmissão, digite os códigos mostrados "
+                      + "em \"Minhas inscrições\" para validar sua presença."
+                    : "Inscrição confirmada!")
                 : "Sessão lotada: você entrou na fila de espera (posição " + posicao + "). "
                   + "Se abrir uma vaga, sua inscrição é confirmada automaticamente e você recebe um aviso.";
-        return new InscricaoResponse(inscricao.getId(), request.sessaoId(), inscricao.getStatus(), posicao, mensagem);
+        return new InscricaoResponse(inscricao.getId(), request.sessaoId(), inscricao.getStatus(), inscricao.getModo(),
+                posicao, mensagem);
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void cancelar(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id) {
         inscricaoService.cancelarPeloParticipante(id, UsuarioLogado.id(jwt));
+    }
+
+    /** Sprint 4: participante online digita o código mostrado na transmissão. */
+    @PostMapping("/{id}/codigo")
+    public InformarCodigoResponse informarCodigo(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id,
+                                                 @RequestBody @Valid InformarCodigoRequest request) {
+        return codigoPresencaService.informar(id, request.codigo(), UsuarioLogado.id(jwt));
     }
 
     @GetMapping("/minhas")

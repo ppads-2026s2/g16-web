@@ -1,5 +1,6 @@
 package br.edu.mackenzie.auditoriointeligente.service;
 
+import java.math.BigDecimal;
 import br.edu.mackenzie.auditoriointeligente.model.Sessao;
 import br.edu.mackenzie.auditoriointeligente.repository.SessaoRepository;
 import br.edu.mackenzie.auditoriointeligente.service.exception.ConflitoDeHorarioException;
@@ -42,8 +43,22 @@ public class SessaoService {
      *  - se aumentar as vagas, os primeiros da fila de espera são promovidos automaticamente.
      * A sessão é travada no banco durante a alteração, como em toda operação que mexe na ocupação.
      */
+    /**
+     * Campos da Sprint 4 na edição: o que vier nulo mantém o valor atual (assim um front que ainda
+     * não manda esses campos não apaga a tolerância ou a carga horária ao editar a sessão).
+     */
+    public record AjustesSprint4(Boolean toleranciaAtiva, Integer toleranciaMinutos,
+                                 BigDecimal cargaHoraria, Integer codigosExigidos) {
+        static final AjustesSprint4 NENHUM = new AjustesSprint4(null, null, null, null);
+    }
+
     @Transactional
     public Sessao atualizar(Long sessaoId, Sessao dadosAtualizados) {
+        return atualizar(sessaoId, dadosAtualizados, AjustesSprint4.NENHUM);
+    }
+
+    @Transactional
+    public Sessao atualizar(Long sessaoId, Sessao dadosAtualizados, AjustesSprint4 ajustes) {
         Sessao existente = sessaoRepository.findComBloqueioById(sessaoId)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Sessão não encontrada: " + sessaoId));
 
@@ -73,6 +88,16 @@ public class SessaoService {
         existente.setNomePalestrante(dadosAtualizados.getNomePalestrante());
         existente.setNomeMonitor(dadosAtualizados.getNomeMonitor());
         existente.setParticipaDeConflito(dadosAtualizados.isParticipaDeConflito());
+        if (ajustes.toleranciaAtiva() != null) {
+            existente.definirTolerancia(ajustes.toleranciaAtiva(),
+                    ajustes.toleranciaMinutos() != null ? ajustes.toleranciaMinutos() : existente.getToleranciaMinutos());
+        }
+        if (ajustes.cargaHoraria() != null) {
+            existente.setCargaHoraria(ajustes.cargaHoraria());
+        }
+        if (ajustes.codigosExigidos() != null) {
+            existente.setCodigosExigidos(ajustes.codigosExigidos());
+        }
 
         Sessao salva = sessaoRepository.save(existente);
         if (aumentouVagas) {

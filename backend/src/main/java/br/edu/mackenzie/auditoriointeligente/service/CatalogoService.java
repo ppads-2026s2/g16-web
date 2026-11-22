@@ -95,7 +95,7 @@ public class CatalogoService {
         for (Sessao sessao : sessoes) {
             OcupacaoSessao ocup = ocupacao.get(sessao.getId());
             long vagasRestantes = ocup.vagasRestantes(sessao.getVagas());
-            if (filtro.somenteComVagas() && vagasRestantes == 0) {
+            if (filtro.somenteComVagas() && vagasRestantes == 0 && !sessao.aceitaOnline()) {
                 continue;
             }
             Inscricao minha = minhas.get(sessao.getId());
@@ -118,7 +118,7 @@ public class CatalogoService {
                     sessao.getVagas(),
                     vagasRestantes,
                     ocup.emEspera(),
-                    ocup.lotada(sessao.getVagas()),
+                    sessao.aceitaPresencial() && ocup.lotada(sessao.getVagas()),
                     minha != null ? minha.getId() : null,
                     minha != null ? minha.getStatus() : null,
                     minha != null ? inscricaoService.posicaoNaFila(minha) : null,
@@ -126,7 +126,11 @@ public class CatalogoService {
                     espaco != null ? espaco.getImagemUrl() : null,
                     sessao.getEvento().getOrganizador() != null ? sessao.getEvento().getOrganizador().getNome() : null,
                     predio != null ? predio.getNome() : null,
-                    predio != null && predio.getCampus() != null ? predio.getCampus().getNome() : null));
+                    predio != null && predio.getCampus() != null ? predio.getCampus().getNome() : null,
+                    sessao.aceitaPresencial(),
+                    sessao.aceitaOnline(),
+                    minha != null ? minha.getModo() : null,
+                    sessao.getCargaHorariaEfetiva()));
         }
         return resultado;
     }

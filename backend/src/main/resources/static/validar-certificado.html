@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Validar certificado · Auditório Inteligente</title>
+  <!-- Página pública aberta pelo QR Code do certificado. Versão simples, sem dependências:
+       o front novo pode substituí-la com o design system (mesmo endereço e mesmo parâmetro ?codigo=). -->
+  <style>
+    :root { color-scheme: light; --vermelho: #b5121b; --texto: #1f2933; --suave: #6b7280; --borda: #e5e7eb; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: var(--texto);
+           background: #f7f7f8; }
+    main { max-width: 560px; margin: 48px auto; padding: 0 16px; }
+    h1 { font-size: 1.35rem; margin: 0 0 4px; }
+    p.sub { color: var(--suave); margin: 0 0 24px; }
+    form { display: flex; gap: 8px; margin-bottom: 24px; }
+    input { flex: 1; font: inherit; padding: 10px 12px; border: 1px solid var(--borda); border-radius: 8px;
+            text-transform: uppercase; letter-spacing: 1px; }
+    button { font: inherit; padding: 10px 16px; border: 0; border-radius: 8px; background: var(--vermelho); color: #fff;
+             cursor: pointer; }
+    .cartao { background: #fff; border: 1px solid var(--borda); border-radius: 12px; padding: 20px 24px; }
+    .selo { display: inline-block; font-weight: 600; padding: 4px 10px; border-radius: 999px; margin-bottom: 12px; }
+    .ok { background: #e7f6ec; color: #116329; }
+    .erro { background: #fdecec; color: #a11c1c; }
+    dl { display: grid; grid-template-columns: 140px 1fr; gap: 8px 12px; margin: 0; }
+    dt { color: var(--suave); }
+    dd { margin: 0; }
+    a.pdf { display: inline-block; margin-top: 16px; color: var(--vermelho); }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Validar certificado</h1>
+  <p class="sub">Auditório Inteligente · Universidade Presbiteriana Mackenzie</p>
+  <form id="form">
+    <input id="codigo" name="codigo" placeholder="Ex.: K7QM-2XPA-9RTD" autocomplete="off" aria-label="Código de verificação" required>
+    <button type="submit">Validar</button>
+  </form>
+  <div id="resultado" aria-live="polite"></div>
+</main>
+<script>
+  const resultado = document.getElementById('resultado');
+  const campo = document.getElementById('codigo');
+  const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const data = (iso) => iso ? iso.split('-').reverse().join('/') : '';
+  const horas = (h) => (Number(h) === 1 ? '1 hora' : String(h).replace('.', ',').replace(/,0$/, '') + ' horas');
+
+  async function validar(codigo) {
+    resultado.innerHTML = '<p>Consultando…</p>';
+    try {
+      const r = await fetch('/api/publico/certificados/' + encodeURIComponent(codigo));
+      if (!r.ok) {
+        resultado.innerHTML = '<div class="cartao"><span class="selo erro">Certificado não encontrado</span>'
+          + '<p>Confira o código impresso no certificado (12 letras e números).</p></div>';
+        return;
+      }
+      const c = await r.json();
+      const tipo = c.tipo === 'VOLUNTARIO' ? 'Voluntariado' : 'Participação' + (c.modo === 'ONLINE' ? ' (online)' : ' (presencial)');
+      resultado.innerHTML = '<div class="cartao"><span class="selo ok">Certificado válido</span><dl>'
+        + '<dt>Nome</dt><dd>' + esc(c.nome) + '</dd>'
+        + (c.raMascarado ? '<dt>RA</dt><dd>' + esc(c.raMascarado) + '</dd>' : '')
+        + '<dt>Tipo</dt><dd>' + esc(tipo) + (c.funcao ? ' · ' + esc(c.funcao) : '') + '</dd>'
+        + '<dt>Evento</dt><dd>' + esc(c.eventoTitulo) + '</dd>'
+        + '<dt>Sessão</dt><dd>' + esc(c.sessaoTitulo) + '</dd>'
+        + '<dt>Data</dt><dd>' + esc(data(c.dataSessao)) + '</dd>'
+        + '<dt>Carga horária</dt><dd>' + esc(horas(c.cargaHoraria)) + '</dd>'
+        + '<dt>Código</dt><dd>' + esc(c.codigo) + '</dd></dl>'
+        + '<a class="pdf" href="/api/publico/certificados/' + encodeURIComponent(c.codigo) + '/pdf" target="_blank" rel="noopener">Abrir o PDF</a></div>';
+    } catch (e) {
+      resultado.innerHTML = '<div class="cartao"><span class="selo erro">Não foi possível consultar agora</span><p>Tente de novo em instantes.</p></div>';
+    }
+  }
+
+  document.getElementById('form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const codigo = campo.value.trim();
+    history.replaceState(null, '', '?codigo=' + encodeURIComponent(codigo));
+    validar(codigo);
+  });
+  const inicial = new URLSearchParams(location.search).get('codigo');
+  if (inicial) { campo.value = inicial; validar(inicial); }
+</script>
+</body>
+</html>

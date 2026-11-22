@@ -2,6 +2,7 @@ package br.edu.mackenzie.auditoriointeligente.controller;
 
 import br.edu.mackenzie.auditoriointeligente.dto.CadastroRequest;
 import br.edu.mackenzie.auditoriointeligente.dto.LoginRequest;
+import br.edu.mackenzie.auditoriointeligente.dto.PerfilRequest;
 import br.edu.mackenzie.auditoriointeligente.dto.LoginResponse;
 import br.edu.mackenzie.auditoriointeligente.dto.TrocaSenhaRequest;
 import br.edu.mackenzie.auditoriointeligente.dto.UsuarioResponse;
@@ -45,7 +46,8 @@ public class AuthController {
     @PostMapping("/cadastro")
     @ResponseStatus(HttpStatus.CREATED)
     public LoginResponse cadastrar(@RequestBody @Valid CadastroRequest request) {
-        Usuario usuario = usuarioService.cadastrarParticipante(request.nome(), request.email(), request.senha());
+        Usuario usuario = usuarioService.cadastrarParticipante(
+                request.nome(), request.email(), request.senha(), request.ra(), request.modalidade());
         return new LoginResponse(tokenService.gerar(usuario), UsuarioResponse.de(usuario));
     }
 
@@ -78,6 +80,12 @@ public class AuthController {
     public LoginResponse renovar(@AuthenticationPrincipal Jwt jwt) {
         Usuario usuario = usuarioService.buscarPorId(UsuarioLogado.id(jwt));
         return new LoginResponse(tokenService.gerar(usuario), UsuarioResponse.de(usuario));
+    }
+
+    /** Sprint 4: informar/alterar o próprio RA e a modalidade (presencial/EaD). */
+    @PutMapping("/perfil")
+    public UsuarioResponse atualizarPerfil(@AuthenticationPrincipal Jwt jwt, @RequestBody @Valid PerfilRequest request) {
+        return UsuarioResponse.de(usuarioService.atualizarPerfil(UsuarioLogado.id(jwt), request.ra(), request.modalidade()));
     }
 
     @PutMapping("/senha")

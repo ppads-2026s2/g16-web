@@ -16,7 +16,7 @@ WORKDIR /app
 COPY --from=build /app/target/*.jar app.jar
 
 # O plano gratuito do Render tem 512 MB de RAM: limita o heap do Java a 75% disso
-ENV JAVA_OPTS="-XX:MaxRAMPercentage=75"
+ENV JAVA_OPTS="-XX:MaxRAMPercentage=75 -Djava.awt.headless=true"
 
 # O Render define a variável PORT; o application.yml já lê ${PORT:8080}
 EXPOSE 8080

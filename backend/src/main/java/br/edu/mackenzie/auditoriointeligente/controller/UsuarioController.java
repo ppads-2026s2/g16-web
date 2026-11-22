@@ -1,6 +1,7 @@
 package br.edu.mackenzie.auditoriointeligente.controller;
 
 import br.edu.mackenzie.auditoriointeligente.dto.AlterarPapelRequest;
+import br.edu.mackenzie.auditoriointeligente.dto.PerfilRequest;
 import br.edu.mackenzie.auditoriointeligente.dto.UsuarioResponse;
 import br.edu.mackenzie.auditoriointeligente.security.UsuarioLogado;
 import br.edu.mackenzie.auditoriointeligente.service.UsuarioService;
@@ -36,5 +37,11 @@ public class UsuarioController {
     public UsuarioResponse alterarPapel(@PathVariable Long id, @RequestBody @Valid AlterarPapelRequest request,
                                         @AuthenticationPrincipal Jwt jwt) {
         return UsuarioResponse.de(usuarioService.alterarPapel(id, request.papel(), UsuarioLogado.id(jwt)));
+    }
+
+    /** Sprint 4: organizador corrige o RA / modalidade de alguém (ex.: aluno que digitou errado). */
+    @PutMapping("/{id}/perfil")
+    public UsuarioResponse atualizarPerfil(@PathVariable Long id, @RequestBody @Valid PerfilRequest request) {
+        return UsuarioResponse.de(usuarioService.atualizarPerfil(id, request.ra(), request.modalidade()));
     }
 }

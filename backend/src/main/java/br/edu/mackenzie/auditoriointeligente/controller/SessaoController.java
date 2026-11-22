@@ -43,7 +43,8 @@ public class SessaoController {
     @PutMapping("/{id}")
     public SessaoResponse atualizar(@PathVariable Long id, @RequestBody @Valid SessaoRequest request) {
         Sessao dados = montarSessao(request);
-        return SessaoResponse.de(sessaoService.atualizar(id, dados));
+        return SessaoResponse.de(sessaoService.atualizar(id, dados, new SessaoService.AjustesSprint4(
+                request.toleranciaAtiva(), request.toleranciaMinutos(), request.cargaHoraria(), request.codigosExigidos())));
     }
 
     @DeleteMapping("/{id}")
@@ -69,6 +70,13 @@ public class SessaoController {
         sessao.setDescricao(request.descricao());
         sessao.setNomePalestrante(request.nomePalestrante());
         sessao.setNomeMonitor(request.nomeMonitor());
+        if (request.toleranciaAtiva() != null) {
+            sessao.definirTolerancia(request.toleranciaAtiva(), request.toleranciaMinutos());
+        }
+        sessao.setCargaHoraria(request.cargaHoraria());
+        if (request.codigosExigidos() != null) {
+            sessao.setCodigosExigidos(request.codigosExigidos());
+        }
         return sessao;
     }
 }

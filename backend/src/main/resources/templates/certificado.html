@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<!--
+  Modelo do certificado (provisório, até o modelo final do design system).
+  Regras do gerador (openhtmltopdf): XHTML bem formado (toda tag fechada) e CSS 2.1
+  (sem flexbox/grid; use tabelas ou position para alinhar). Tamanho: A4 paisagem.
+  Marcadores: {{titulo}} {{nome}} {{linhaRa}} {{ra}} {{frase}} {{evento}} {{sessao}} {{data}}
+  {{dataExtenso}} {{cargaHoraria}} {{modo}} {{funcao}} {{tipo}} {{codigo}} {{urlValidacao}}
+  {{qrCode}} (data URI PNG, use em img src) {{emitidoEm}} {{instituicao}}
+-->
+<html xmlns="http://www.w3.org/1999/xhtml" lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>{{titulo}}</title>
+  <style>
+    @page { size: A4 landscape; margin: 0; }
+    body { margin: 0; font-family: Helvetica, Arial, sans-serif; color: #1f2933; }
+    .folha { position: relative; width: 297mm; height: 210mm; }
+    /* openhtmltopdf: caixas absolutas precisam de largura e altura explícitas (right/bottom não esticam). */
+    .moldura { position: absolute; top: 10mm; left: 10mm; width: 276mm; height: 189mm;
+               border: 0.6mm solid #b5121b; }
+    .moldura-interna { position: absolute; top: 13mm; left: 13mm; width: 270.6mm; height: 183.6mm;
+                       border: 0.2mm solid #d9a3a6; }
+    .faixa { position: absolute; top: 13.2mm; left: 13.2mm; width: 6mm; height: 183.6mm; background-color: #b5121b; }
+    .conteudo { position: absolute; top: 28mm; left: 34mm; width: 236mm; }
+    .instituicao { font-size: 11pt; letter-spacing: 2px; text-transform: uppercase; color: #6b7280; }
+    .titulo { font-size: 30pt; font-weight: bold; color: #b5121b; margin-top: 6mm; }
+    .certificamos { font-size: 13pt; margin-top: 12mm; color: #4b5563; }
+    .nome { font-size: 26pt; font-weight: bold; margin-top: 3mm; color: #111827; }
+    .ra { font-size: 11pt; color: #6b7280; margin-top: 1mm; }
+    .frase { font-size: 13pt; line-height: 1.5; margin-top: 7mm; width: 200mm; }
+    .rodape { position: absolute; left: 34mm; top: 150mm; width: 236mm; }
+    .rodape table { width: 100%; border-collapse: collapse; }
+    .rodape td { vertical-align: bottom; font-size: 9pt; color: #4b5563; }
+    .assinatura { border-top: 0.8px solid #4b5563; width: 75mm; padding-top: 2mm; }
+    .verificacao { text-align: right; }
+    .codigo { font-size: 12pt; font-weight: bold; color: #111827; letter-spacing: 1px; }
+    .qr { width: 28mm; height: 28mm; }
+    .url { font-size: 7pt; color: #6b7280; }
+  </style>
+</head>
+<body>
+  <div class="folha">
+    <div class="moldura"></div>
+    <div class="moldura-interna"></div>
+    <div class="faixa"></div>
+
+    <div class="conteudo">
+      <div class="instituicao">{{instituicao}} · Auditório Inteligente</div>
+      <div class="titulo">{{titulo}}</div>
+      <div class="certificamos">Certificamos que</div>
+      <div class="nome">{{nome}}</div>
+      <div class="ra">{{linhaRa}}</div>
+      <div class="frase">{{frase}}</div>
+    </div>
+
+    <div class="rodape">
+      <table>
+        <tr>
+          <td>
+            <div class="assinatura">Organização do evento<br />{{evento}}</div>
+            <div style="margin-top: 3mm;">Emitido em {{emitidoEm}}</div>
+          </td>
+          <td class="verificacao">
+            <table style="width: auto; margin-left: auto;">
+              <tr>
+                <td style="text-align: right; padding-right: 4mm;">
+                  Código de verificação<br />
+                  <span class="codigo">{{codigo}}</span><br />
+                  <span class="url">Confira a autenticidade pelo QR Code<br />ou em {{urlValidacao}}</span>
+                </td>
+                <td><img class="qr" src="{{qrCode}}" alt="QR Code de verificação" /></td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+      </table>
+    </div>
+  </div>
+</body>
+</html>

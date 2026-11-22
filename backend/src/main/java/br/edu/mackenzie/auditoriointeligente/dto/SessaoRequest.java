@@ -1,5 +1,6 @@
 package br.edu.mackenzie.auditoriointeligente.dto;
 
+import java.math.BigDecimal;
 import br.edu.mackenzie.auditoriointeligente.model.TipoSessao;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -20,6 +21,11 @@ public record SessaoRequest(
         @NotNull(message = "Espaço é obrigatório") Long espacoId,
         String nomePalestrante,
         String nomeMonitor,
-        @NotNull(message = "Vagas é obrigatório") @Positive(message = "Vagas deve ser maior que zero") Integer vagas
+        @NotNull(message = "Vagas é obrigatório") @Positive(message = "Vagas deve ser maior que zero") Integer vagas,
+        // ---- Sprint 4 (opcionais; ao editar, ausente = mantém o valor atual) ----
+        Boolean toleranciaAtiva,
+        Integer toleranciaMinutos,
+        BigDecimal cargaHoraria,
+        Integer codigosExigidos
 ) {
 }

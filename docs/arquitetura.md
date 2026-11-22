@@ -269,3 +269,40 @@ Mudanças só de acréscimo: nenhum campo foi removido ou renomeado, e todo camp
 **Campos novos nas respostas:** `EventoResponse` (`organizadorId`, `organizadorSigla`, `organizadorNome`, `imagemUrl`), `EspacoResponse` (`imagemUrl`), `SessaoResponse` (`espacoTipo`, `espacoCapacidade`), `CatalogoEventoResponse` (`imagemUrl`, `organizadorSigla`, `organizadorNome`), `CatalogoSessaoResponse` (`eventoImagemUrl`, `espacoImagemUrl`, `organizadorNome`, `predioNome`, `campusNome`), `DashboardEventoResponse` (`imagemUrl`, `organizadorNome`) e `MinhaInscricaoResponse` (`eventoImagemUrl`, `espacoImagemUrl`). O catálogo e o dashboard carregam evento, organizador, espaço, prédio e campus numa consulta só (`join fetch`), sem N+1.
 
 **Front servido de outra pasta (desenvolvimento).** A cadeia de segurança das páginas libera qualquer arquivo estático (`permitAll`), venha ele de `classpath:/static/` ou de outra pasta configurada em `spring.web.resources.static-locations`. Quem protege os dados é a API.
+
+## 13. Sprint 4 — presença, participação online, materiais, certificados e relatórios
+
+Detalhes de cada rota em [api-sprint4.md](api-sprint4.md). Migração: `V5__presenca_materiais_certificados.sql`.
+
+### 13.1 Modelo
+- `usuario`: `ra` (8 dígitos, único) e `modalidade` (`PRESENCIAL`/`EAD`).
+- `inscricao`: `modo` (`PRESENCIAL`/`ONLINE`), `entrada_em`, `saida_em`, `presenca_metodo` (`CARTAO`, `MANUAL`,
+  `CODIGO_ONLINE`), `presenca_registrada_por_id`, `ra_externo` (extra sem conta), `ausente_em`,
+  `codigos_informados`; status novo `AUSENTE`.
+- `sessao`: `tolerancia_ativa`, `tolerancia_minutos`, `vagas_liberadas_em`, `carga_horaria`, `codigos_exigidos`.
+- Tabelas novas: `codigo_presenca`, `presenca_codigo`, `material`, `voluntario_sessao`, `certificado`.
+
+### 13.2 Como as regras são garantidas
+| Regra | Onde |
+|---|---|
+| Só o presencial ocupa vaga | `InscricaoService.contarVagasOcupadas` (conta `CONFIRMADA` + `PRESENCIAL`) |
+| Duas leituras na porta não pegam a mesma vaga | `PresencaService` trava a linha da sessão (`findComBloqueioById`), como nas inscrições |
+| Mesmo código não conta duas vezes | trava da inscrição + `uk_presenca_codigo` no banco |
+| Um RA por conta; um extra por RA na sessão | `uk_usuario_ra`, `uk_inscricao_ativa_ra_externo` |
+| Certificado não duplica | checagem na emissão + `uk_certificado_participante` / `uk_certificado_voluntario` |
+| Tolerância | `ToleranciaAgendador` (a cada minuto) **e** conferência a cada leitura na porta, então não depende só do agendador (o Render grátis "dorme") |
+| Arquivo enviado é o que diz ser | `FormatoMaterial` lê a assinatura (PDF, PNG/JPG/WebP, ZIP com `ppt/presentation.xml`) |
+| Materiais privados | bucket privado + link assinado de 5 minutos |
+
+### 13.3 Certificados e relatórios em PDF
+`openhtmltopdf` (XHTML + CSS 2.1 → PDF, sobre PDFBox) e `zxing` (QR Code). O modelo do certificado é um arquivo
+HTML com marcadores (`templates/certificado.html`): trocar o visual não exige mexer em Java. Os dados impressos
+são copiados para a tabela `certificado` na emissão, então o certificado continua igual e verificável mesmo se a
+sessão mudar depois.
+
+### 13.4 Permissões novas
+- ASSISTENTE/ORGANIZADOR: `/api/assistente/**` (porta, extras, inscrição na hora, busca, códigos online).
+- ORGANIZADOR: `/api/gestao/**` (tolerância, liberar vagas, materiais, voluntários, emissão, relatórios),
+  `PUT /api/usuarios/{id}/perfil`.
+- Logado: `PUT /api/auth/perfil`, `POST /api/inscricoes/{id}/codigo`, `/api/certificados/**`.
+- Público: `GET /api/publico/**` (validação e PDF do certificado) e a página `/validar-certificado.html`.

@@ -13,7 +13,7 @@
 
     <groupId>br.edu.mackenzie</groupId>
     <artifactId>auditorio-inteligente</artifactId>
-    <version>0.2.0-SPRINT3</version>
+    <version>0.3.0-SPRINT4</version>
     <packaging>jar</packaging>
 
     <name>auditorio-inteligente</name>
@@ -21,6 +21,7 @@
         Sistema de gestao de espacos, eventos e sessoes do Auditorio Inteligente (FCI).
         Sprint 2: cadastro de espacos/eventos/sessoes com gerenciamento de conflito de uso do espaco fisico.
         Sprint 3: autenticacao (senha e Microsoft), catalogo, inscricoes por sessao, fila de espera e notificacoes.
+        Sprint 4: presenca na porta (cartao NFC/RA), extras, tolerancia de atraso, participacao online por codigo, materiais, certificados com QR Code e relatorios.
     </description>
 
     <properties>
@@ -86,6 +87,19 @@
         </dependency>
 
         <!-- Testes unitarios -->
+        <!-- Sprint 4: PDF (certificados e relatórios) a partir de XHTML + CSS -->
+        <dependency>
+            <groupId>com.openhtmltopdf</groupId>
+            <artifactId>openhtmltopdf-pdfbox</artifactId>
+            <version>1.0.10</version>
+        </dependency>
+        <!-- Sprint 4: QR Code de verificação do certificado -->
+        <dependency>
+            <groupId>com.google.zxing</groupId>
+            <artifactId>core</artifactId>
+            <version>3.5.3</version>
+        </dependency>
+
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>

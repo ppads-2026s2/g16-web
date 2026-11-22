@@ -50,6 +50,19 @@ public class ApiExceptionHandler {
                 || causaRaiz.contains("uk_inscricao_ativa_externo"))) {
             return responder(HttpStatus.CONFLICT, "Essa pessoa já tem uma inscrição ativa nesta sessão.");
         }
+        if (causaRaiz != null && causaRaiz.contains("uk_inscricao_ativa_ra_externo")) {
+            return responder(HttpStatus.CONFLICT, "Esse RA já foi registrado nesta sessão.");
+        }
+        if (causaRaiz != null && causaRaiz.contains("uk_usuario_ra")) {
+            return responder(HttpStatus.CONFLICT, "Já existe uma conta com esse RA.");
+        }
+        if (causaRaiz != null && causaRaiz.contains("uk_presenca_codigo")) {
+            return responder(HttpStatus.CONFLICT, "Você já informou este código.");
+        }
+        if (causaRaiz != null && (causaRaiz.contains("uk_certificado_participante")
+                || causaRaiz.contains("uk_certificado_voluntario"))) {
+            return responder(HttpStatus.CONFLICT, "Os certificados desta sessão estão sendo emitidos agora. Atualize a lista.");
+        }
         if (causaRaiz != null && causaRaiz.contains("uk_usuario_email")) {
             return responder(HttpStatus.CONFLICT, "Já existe uma conta com esse e-mail.");
         }
@@ -94,7 +107,8 @@ public class ApiExceptionHandler {
     /** Arquivo acima do limite de spring.servlet.multipart (barrado antes de chegar ao controller). */
     @ExceptionHandler(MaxUploadSizeExceededException.class)
     public ResponseEntity<Map<String, Object>> tratarArquivoGrande(MaxUploadSizeExceededException ex) {
-        return responder(HttpStatus.BAD_REQUEST, "Envie uma imagem JPG, PNG ou WebP de até 5 MB.");
+        return responder(HttpStatus.BAD_REQUEST,
+                "Arquivo grande demais: fotos de evento/espaço até 5 MB; materiais da sessão até 25 MB.");
     }
 
     @ExceptionHandler({MultipartException.class, MissingServletRequestPartException.class})

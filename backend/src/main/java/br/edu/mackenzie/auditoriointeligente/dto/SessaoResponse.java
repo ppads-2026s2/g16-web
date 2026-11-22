@@ -1,5 +1,7 @@
 package br.edu.mackenzie.auditoriointeligente.dto;
 
+import java.math.BigDecimal;
+import java.time.Instant;
 import br.edu.mackenzie.auditoriointeligente.model.Espaco;
 import br.edu.mackenzie.auditoriointeligente.model.Sessao;
 import br.edu.mackenzie.auditoriointeligente.model.TipoEspaco;
@@ -24,7 +26,16 @@ public record SessaoResponse(
         String nomeMonitor,
         Integer vagas,
         TipoEspaco espacoTipo,
-        Integer espacoCapacidade
+        Integer espacoCapacidade,
+        // ---- Sprint 4 ----
+        boolean toleranciaAtiva,
+        Integer toleranciaMinutos,
+        Instant vagasLiberadasEm,
+        BigDecimal cargaHoraria,
+        BigDecimal cargaHorariaEfetiva,
+        int codigosExigidos,
+        boolean aceitaPresencial,
+        boolean aceitaOnline
 ) {
     public static SessaoResponse de(Sessao sessao) {
         Espaco espaco = sessao.getEspaco();
@@ -44,7 +55,15 @@ public record SessaoResponse(
                 sessao.getNomeMonitor(),
                 sessao.getVagas(),
                 espaco != null ? espaco.getTipo() : null,
-                espaco != null ? espaco.getCapacidade() : null
+                espaco != null ? espaco.getCapacidade() : null,
+                sessao.isToleranciaAtiva(),
+                sessao.getToleranciaMinutos(),
+                sessao.getVagasLiberadasEm(),
+                sessao.getCargaHoraria(),
+                sessao.getCargaHorariaEfetiva(),
+                sessao.getCodigosExigidos(),
+                sessao.aceitaPresencial(),
+                sessao.aceitaOnline()
         );
     }
 }

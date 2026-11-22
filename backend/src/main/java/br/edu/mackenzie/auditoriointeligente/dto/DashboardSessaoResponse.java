@@ -20,6 +20,13 @@ public record DashboardSessaoResponse(
         long emEspera,
         long canceladas,
         long vagasRestantes,
-        MomentoSessao momento
+        MomentoSessao momento,
+        // ---- Sprint 4 ----
+        long online,
+        long ausentes,
+        long comPresenca,
+        boolean toleranciaAtiva,
+        Integer toleranciaMinutos,
+        boolean vagasLiberadas
 ) {
 }
