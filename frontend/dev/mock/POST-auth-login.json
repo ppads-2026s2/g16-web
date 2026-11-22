@@ -1,1 +1,1 @@
-{"token":"tok-dev","usuario":{"id":1,"nome":"Henrique Storai","email":"henrique.storai@auditorio.local","papel":"ORGANIZADOR"}}
+{"token":"tok-dev","usuario":{"id":1,"nome":"Henrique Storai","email":"henrique.storai@auditorio.local","papel":"ORGANIZADOR","temSenha":true,"contaMicrosoft":false,"ra":"10308763","modalidade":"PRESENCIAL","precisaInformarRa":false}}

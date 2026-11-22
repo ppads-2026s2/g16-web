@@ -231,13 +231,19 @@ function desenharSessoes(alvo, evento, sessoes, totais, aberto) {
   const linhas = ordenadas.map((s) => {
     const t = porId.get(s.id);
     const momento = t ? t.momento : "FUTURA";
+    const presenca = t ? [
+      `<b class="dado">${t.comPresenca ?? 0}</b> presentes`,
+      t.online ? `${t.online} online` : "",
+      t.ausentes ? `${t.ausentes} não vieram` : "",
+    ].filter(Boolean).join(" · ") : "–";
     return `<tr>
-      <td><b>${esc(s.titulo)}</b><small class="bloco">${esc(ROTULO.tipoSessao[s.tipo] || s.tipo)}${s.nomePalestrante ? ` · ${esc(s.nomePalestrante)}` : ""}</small></td>
+      <td><a class="link-discreto" href="#sessao/${evento.id}/${s.id}"><b>${esc(s.titulo)}</b></a><small class="bloco">${esc(ROTULO.tipoSessao[s.tipo] || s.tipo)}${s.nomePalestrante ? ` · ${esc(s.nomePalestrante)}` : ""}</small></td>
       <td><span class="dado">${quandoSessao(s)}</span><small class="bloco">${esc(ROTULO.momento[momento])}</small></td>
       <td>${esc(s.espacoNome || "–")}</td>
       <td>${t ? ocupacao(t.confirmadas, t.vagas) : ocupacao(0, s.vagas)}${t && t.emEspera ? `<small class="bloco">${t.emEspera} na fila</small>` : ""}</td>
+      <td><span class="texto-ajuda">${presenca}</span></td>
       <td class="actions">
-        <a class="btn btn-ghost btn-sm" href="#evento/${evento.id}/inscritos/${s.id}">Inscritos</a>
+        <a class="btn btn-secondary btn-sm" href="#sessao/${evento.id}/${s.id}">Gerenciar</a>
         <button class="btn-icon" type="button" data-editar-sessao="${s.id}" aria-label="Editar ${esc(s.titulo)}">${ic("i-lapis")}</button>
         <button class="btn-icon danger" type="button" data-excluir-sessao="${s.id}" aria-label="Excluir ${esc(s.titulo)}">${ic("i-lixo")}</button>
       </td>
@@ -249,7 +255,7 @@ function desenharSessoes(alvo, evento, sessoes, totais, aberto) {
       ${aberto ? `<button class="btn btn-primary" type="button" id="nova-sessao">${ic("i-mais")}Nova sessão</button>` : `<span class="texto-ajuda">Evento ${esc((ROTULO.statusEvento[evento.statusExibicao] || "").toLowerCase())}: não recebe sessões novas.</span>`}
     </div>
     ${sessoes.length
-      ? `<div class="painel"><div class="tabela-rolagem"><table class="data-table"><thead><tr><th>Sessão</th><th>Quando</th><th>Local</th><th>Ocupação</th><th></th></tr></thead><tbody>${linhas}</tbody></table></div></div>`
+      ? `<div class="painel"><div class="tabela-rolagem"><table class="data-table"><thead><tr><th>Sessão</th><th>Quando</th><th>Local</th><th>Ocupação</th><th>Presença</th><th></th></tr></thead><tbody>${linhas}</tbody></table></div></div>`
       : `<div class="painel">${vazio("Nenhuma sessão ainda", "Cada sessão tem horário, local e vagas próprios. É ela que aparece no catálogo.", aberto ? `<button class="btn btn-primary btn-sm" type="button" data-nova-sessao>Criar a primeira sessão</button>` : "")}</div>`}`;
 
   alvo.addEventListener("click", async (e) => {
@@ -368,7 +374,19 @@ async function formSessao(evento, sessao) {
       <div class="linha-campos linha-local">
         <label class="campo" for="s-vagas">Vagas <span class="obrigatorio">*</span><input id="s-vagas" name="vagas" type="number" min="1" required value="${s.vagas || ""}"></label>
         <label class="campo" for="s-espaco">Local <span class="obrigatorio">*</span><select id="s-espaco" name="espacoId" required></select><span class="campo-dica" id="s-espaco-dica">Preencha data e horário para ver os locais livres.</span></label>
-      </div>`,
+      </div>
+      <fieldset class="grupo-campos">
+        <legend>Presença e certificado</legend>
+        <div class="linha-campos">
+          <label class="campo" for="s-carga">Carga horária (horas)<input id="s-carga" name="cargaHoraria" inputmode="decimal" placeholder="Ex.: 1,5" value="${s.cargaHoraria != null ? String(s.cargaHoraria).replace(".", ",") : ""}"><span class="campo-dica">Se vazio, usa a duração da sessão.</span></label>
+          <label class="campo" for="s-codigos" data-so-online>Códigos para presença online<input id="s-codigos" name="codigosExigidos" type="number" min="1" max="10" value="${s.codigosExigidos || 1}"><span class="campo-dica">Quantos códigos a pessoa precisa digitar.</span></label>
+        </div>
+        <div class="linha-tolerancia">
+          <label class="interruptor" for="s-tol"><input id="s-tol" name="toleranciaAtiva" type="checkbox" role="switch" ${s.toleranciaAtiva ? "checked" : ""}><span>Tolerância de atraso</span></label>
+          <label class="campo campo-minutos" for="s-tolmin">Minutos<input id="s-tolmin" name="toleranciaMinutos" type="number" min="1" max="240" value="${s.toleranciaMinutos || 15}"></label>
+        </div>
+        <p class="campo-dica">Passado esse tempo depois do início, quem não chegou perde a vaga e não recebe certificado.</p>
+      </fieldset>`,
     aoAbrir: (form) => {
       const sel = form.querySelector("#s-espaco");
       const dica = form.querySelector("#s-espaco-dica");
@@ -382,7 +400,17 @@ async function formSessao(evento, sessao) {
         dica.textContent = aviso;
         conferirCapacidade();
       };
+      // Códigos só fazem sentido se o local aceita online (online ou híbrido).
+      const ajustarOnline = () => {
+        const e = lista.find((x) => String(x.id) === sel.value) || espacos.find((x) => String(x.id) === sel.value);
+        const temOnline = !e || e.tipo !== "FISICO";
+        form.querySelector("[data-so-online]").hidden = !temOnline;
+      };
+      const ajustarTolerancia = () => { form.querySelector("#s-tolmin").disabled = !form.querySelector("#s-tol").checked; };
+      form.querySelector("#s-tol").addEventListener("change", ajustarTolerancia);
+      ajustarTolerancia();
       const conferirCapacidade = () => {
+        ajustarOnline();
         const e = lista.find((x) => String(x.id) === sel.value);
         const v = Number(vagas.value);
         const campo = sel.closest(".campo");
@@ -415,8 +443,20 @@ async function formSessao(evento, sessao) {
       });
       if (sessao) buscarLivres();
     },
-    aoConfirmar: async (d) => {
-      const corpo = { ...d, eventoId: evento.id, espacoId: Number(d.espacoId), vagas: Number(d.vagas) };
+    aoConfirmar: async (d, form) => {
+      const carga = d.cargaHoraria ? Number(String(d.cargaHoraria).replace(",", ".")) : null;
+      if (carga !== null && (!(carga > 0) || carga > 100)) throw new Error("Carga horária: use um número de horas, como 2 ou 1,5.");
+      const minutos = Number(d.toleranciaMinutos);
+      if (d.toleranciaAtiva && !(minutos >= 1 && minutos <= 240)) throw new Error("Tolerância: de 1 a 240 minutos.");
+      const corpo = {
+        eventoId: evento.id, titulo: d.titulo, descricao: d.descricao, tipo: d.tipo,
+        dataInicio: d.dataInicio, horaInicio: d.horaInicio, dataFim: d.dataFim, horaFim: d.horaFim,
+        espacoId: Number(d.espacoId), vagas: Number(d.vagas), nomePalestrante: d.nomePalestrante, nomeMonitor: d.nomeMonitor,
+        cargaHoraria: carga,
+        toleranciaAtiva: !!d.toleranciaAtiva,
+        toleranciaMinutos: d.toleranciaAtiva ? minutos : null,
+      };
+      if (!form.querySelector("[data-so-online]").hidden && d.codigosExigidos) corpo.codigosExigidos = Number(d.codigosExigidos);
       if (sessao) await api(`/sessoes/${sessao.id}`, { method: "PUT", corpo });
       else await api("/sessoes", { method: "POST", corpo });
       avisar(sessao ? "Sessão atualizada." : "Sessão criada. Ela já aparece no catálogo.");

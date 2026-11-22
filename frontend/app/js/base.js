@@ -93,6 +93,57 @@ function mensagemPadrao(status) {
   return "Não foi possível concluir. Tente de novo.";
 }
 
+/**
+ * Baixa um arquivo da API com o token (CSV, PDF) e salva com o nome do Content-Disposition.
+ * `caminho` pode ser relativo a /api ("/gestao/...") ou absoluto ("/api/...").
+ */
+async function baixarDaApi(caminho, nomePadrao = "arquivo") {
+  const url = caminho.startsWith("/api/") ? caminho : API + caminho;
+  const headers = {};
+  const token = lerToken();
+  if (token) headers.Authorization = "Bearer " + token;
+  avisoServidor(true);
+  let res;
+  try { res = await fetch(url, { headers }); }
+  catch (e) { throw new ErroApi("Sem conexão com o servidor. Confira sua internet e tente de novo.", 0); }
+  finally { avisoServidor(false); }
+  if (!res.ok) {
+    let msg = mensagemPadrao(res.status);
+    try { const d = await res.json(); if (d && d.mensagem) msg = d.mensagem; } catch (e) { /* corpo não é JSON */ }
+    throw new ErroApi(msg, res.status);
+  }
+  const blob = await res.blob();
+  const disp = res.headers.get("Content-Disposition") || "";
+  const m = disp.match(/filename\*=UTF-8''([^;]+)/i) || disp.match(/filename="?([^";]+)"?/i);
+  const nome = m ? decodeURIComponent(m[1]) : nomePadrao;
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = nome;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(link.href), 2000);
+}
+
+/** Envio multipart com barra de progresso (fetch não informa progresso de upload). */
+function enviarComProgresso(caminho, corpo, aoProgredir) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", API + caminho);
+    const token = lerToken();
+    if (token) xhr.setRequestHeader("Authorization", "Bearer " + token);
+    xhr.upload.addEventListener("progress", (e) => { if (e.lengthComputable && aoProgredir) aoProgredir(e.loaded / e.total); });
+    xhr.addEventListener("load", () => {
+      let dados = null;
+      try { dados = xhr.responseText ? JSON.parse(xhr.responseText) : null; } catch (e) { dados = null; }
+      if (xhr.status >= 200 && xhr.status < 300) resolve(dados);
+      else reject(new ErroApi((dados && dados.mensagem) || mensagemPadrao(xhr.status), xhr.status));
+    });
+    xhr.addEventListener("error", () => reject(new ErroApi("Sem conexão com o servidor. Confira sua internet e tente de novo.", 0)));
+    xhr.send(corpo);
+  });
+}
+
 /** Chama uma rota que o back pode ainda não ter. Devolve `padrao` se não existir. */
 async function apiOpcional(caminho, padrao) {
   if (estado.semSuporte.has(caminho.split("?")[0])) return padrao;
@@ -115,7 +166,72 @@ const ROTULO = {
   statusEvento: { ABERTO: "Aberto", ENCERRADO: "Encerrado", CANCELADO: "Cancelado" },
   statusEspaco: { ATIVO: "Ativo", OCUPADO: "Em uso agora", INATIVO: "Inativo" },
   momento: { FUTURA: "Agendada", EM_ANDAMENTO: "Acontecendo", ENCERRADA: "Encerrada" },
+  modo: { PRESENCIAL: "Presencial", ONLINE: "Online" },
+  modalidade: { PRESENCIAL: "Presencial", EAD: "EaD" },
+  metodo: { CARTAO: "cartão", MANUAL: "digitado", CODIGO_ONLINE: "código online" },
+  tipoCertificado: { PARTICIPANTE: "Participação", VOLUNTARIO: "Voluntariado" },
+  tipoMaterial: { FOTO: "Foto", PDF: "PDF", PPTX: "Apresentação", NOTA: "Nota" },
 };
+
+// ---------------------------------------------------------------------------
+// RA (8 dígitos, o número do cartão)
+// ---------------------------------------------------------------------------
+
+/** "32145678" → "3214-5678" */
+function raFormatado(ra) {
+  const d = String(ra || "").replace(/\D/g, "");
+  return d.length === 8 ? `${d.slice(0, 4)}-${d.slice(4)}` : d;
+}
+function raDigitos(valor) { return String(valor || "").replace(/\D/g, "").slice(0, 8); }
+/** Máscara 0000-0000 enquanto digita. */
+function mascaraRa(input) {
+  input.addEventListener("input", () => {
+    const d = raDigitos(input.value);
+    input.value = d.length > 4 ? `${d.slice(0, 4)}-${d.slice(4)}` : d;
+  });
+}
+/** Campo de RA pronto (com rótulo, dica e lugar para o erro). */
+function campoRa(id, valor = "", obrigatorio = true) {
+  return `<label class="campo" for="${id}">RA ${obrigatorio ? '<span class="obrigatorio">*</span>' : ""}
+    <input id="${id}" name="ra" inputmode="numeric" autocomplete="off" maxlength="9" placeholder="0000-0000" value="${esc(raFormatado(valor))}" ${obrigatorio ? "required" : ""} pattern="\\d{4}-?\\d{4}">
+    <span class="campo-dica">Os 8 números do seu cartão do Mackenzie.</span>
+    <span class="campo-erro" data-erro-ra hidden></span></label>`;
+}
+/** Mostra a mensagem de erro do back-end no próprio campo de RA. Devolve true se era erro de RA. */
+function erroNoCampoRa(form, erro) {
+  const alvo = form.querySelector("[data-erro-ra]");
+  if (!alvo || !/\bRA\b/.test(erro.message)) return false;
+  alvo.textContent = erro.message; alvo.hidden = false;
+  alvo.closest(".campo").setAttribute("aria-invalid", "true");
+  form.querySelector('[name="ra"]').focus();
+  return true;
+}
+function limparErroRa(form) {
+  const alvo = form.querySelector("[data-erro-ra]");
+  if (alvo) { alvo.hidden = true; alvo.closest(".campo").removeAttribute("aria-invalid"); }
+}
+
+/** Carga horária: 2 → "2 h", 1.5 → "1,5 h". */
+function horas(valor) {
+  if (valor === null || valor === undefined || valor === "") return "";
+  const n = Number(valor);
+  return `${n.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} h`;
+}
+/** Hora de um instante: "19:02". */
+function horaDe(instante) {
+  return instante ? new Date(instante).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) : "";
+}
+function tamanhoArquivo(bytes) {
+  if (!bytes) return "";
+  if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+  return `${(bytes / 1024 / 1024).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} MB`;
+}
+/** Formato da sessão a partir de aceitaPresencial/aceitaOnline. */
+function formatoSessao(s) {
+  if (s.aceitaPresencial && s.aceitaOnline) return { texto: "Híbrida", tipo: "info" };
+  if (s.aceitaOnline) return { texto: "Online", tipo: "info" };
+  return { texto: "Presencial", tipo: "neutral" };
+}
 const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
 const DIAS = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
 
@@ -186,6 +302,7 @@ function badge(texto, tipo = "neutral") {
 function badgeInscricao(status, extra, posicao) {
   if (status === "CONFIRMADA") return badge(extra ? "Confirmada · extra" : "Confirmada", "success");
   if (status === "EM_ESPERA") return badge(posicao ? `Fila · ${posicao}º` : "Na fila", "warning");
+  if (status === "AUSENTE") return badge("Não compareceu", "neutral");
   return badge("Cancelada", "neutral");
 }
 function badgeEvento(statusExibicao) {
@@ -242,23 +359,27 @@ const avisarErro = (e) => avisar(e && e.message ? e.message : String(e), "error"
  * Abre um diálogo com formulário. `aoConfirmar(dados, form)` pode lançar erro:
  * a mensagem aparece dentro do diálogo e ele continua aberto.
  */
-function abrirDialogo({ titulo, texto = "", corpo = "", confirmar = "Salvar", perigo = false, cancelar = "Cancelar", aoConfirmar, aoAbrir, largo = false }) {
+function abrirDialogo({ titulo, texto = "", corpo = "", confirmar = "Salvar", perigo = false, cancelar = "Cancelar", aoConfirmar, aoAbrir, largo = false, travado = false }) {
   const modal = document.getElementById("modal");
   modal.classList.toggle("modal-largo", largo);
+  // travado: não fecha com Esc nem tem "Cancelar" (ex.: informar o RA antes de usar o sistema).
+  modal.oncancel = travado ? (e) => e.preventDefault() : null;
+  if (travado) cancelar = "";
   modal.innerHTML = `
     <form method="dialog" class="modal-form" novalidate>
       <div class="modal-topo"><h2>${esc(titulo)}</h2>${texto ? `<p class="texto-ajuda">${texto}</p>` : ""}</div>
       ${corpo ? `<div class="modal-corpo">${corpo}</div>` : ""}
       <p class="modal-erro" role="alert" hidden></p>
       <div class="modal-rodape">
-        <button class="btn btn-ghost" type="button" data-fechar>${esc(cancelar)}</button>
+        ${cancelar ? `<button class="btn btn-ghost" type="button" data-fechar>${esc(cancelar)}</button>` : ""}
         <button class="btn ${perigo ? "btn-perigo" : "btn-primary"}" type="submit">${esc(confirmar)}</button>
       </div>
     </form>`;
   const form = modal.querySelector("form");
   const erro = modal.querySelector(".modal-erro");
   const botao = form.querySelector('[type="submit"]');
-  modal.querySelector("[data-fechar]").addEventListener("click", () => modal.close());
+  const fechar = modal.querySelector("[data-fechar]");
+  if (fechar) fechar.addEventListener("click", () => modal.close());
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     erro.hidden = true;

@@ -28,14 +28,17 @@ while ($ouvinte.IsListening) {
   try {
     if ($caminho.StartsWith("/api/")) {
       $nome = $caminho.Substring(5).TrimEnd("/") -replace "/", "-"
+      # Qualquer número no caminho também vale como 1 (ex.: sessoes-12-codigos -> sessoes-1-codigos).
+      $generico = $nome -replace "-\d+(?=-|$)", "-1"
       if ($metodo -ne "GET") {
         $especifico = Join-Path $mock "$metodo-$nome.json"
+        if (-not (Test-Path $especifico)) { $especifico = Join-Path $mock "$metodo-$generico.json" }
         if (Test-Path $especifico) { Responder $ctx 200 ([IO.File]::ReadAllBytes($especifico)) $tipos[".json"] }
         elseif ($metodo -eq "DELETE") { Responder $ctx 204 $null $null }
         else { Responder $ctx 200 ([Text.Encoding]::UTF8.GetBytes('{"mensagem":"Ok (simulado).","status":"CONFIRMADA","id":1,"nome":"Pessoa","papel":"ASSISTENTE"}')) $tipos[".json"] }
       } else {
         $arquivo = Join-Path $mock "$nome.json"
-        if (-not (Test-Path $arquivo)) { $arquivo = Join-Path $mock (($nome -replace "-\d+$", "-1") + ".json") }
+        if (-not (Test-Path $arquivo)) { $arquivo = Join-Path $mock "$generico.json" }
         if (Test-Path $arquivo) { Responder $ctx 200 ([IO.File]::ReadAllBytes($arquivo)) $tipos[".json"] }
         else { Responder $ctx 404 $null $null }
       }

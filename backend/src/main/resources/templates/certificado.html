@@ -1,12 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE html>
 <!--
-  Modelo do certificado (provisório, até o modelo final do design system).
-  Regras do gerador (openhtmltopdf): XHTML bem formado (toda tag fechada) e CSS 2.1
-  (sem flexbox/grid; use tabelas ou position para alinhar). Tamanho: A4 paisagem.
-  Marcadores: {{titulo}} {{nome}} {{linhaRa}} {{ra}} {{frase}} {{evento}} {{sessao}} {{data}}
-  {{dataExtenso}} {{cargaHoraria}} {{modo}} {{funcao}} {{tipo}} {{codigo}} {{urlValidacao}}
-  {{qrCode}} (data URI PNG, use em img src) {{emitidoEm}} {{instituicao}}
+  Modelo do certificado do Auditório Inteligente (design system v0.1).
+  Gerado em PDF pelo openhtmltopdf: XHTML bem formado e CSS 2.1 (sem flexbox, grid, var(), calc()).
+  Página A4 paisagem (297 x 210 mm), sem margem. Tudo posicionado em mm, caixas absolutas com width/height.
+  Fontes embutidas do PDF: Times (títulos, como a serifa do design system) e Helvetica (texto).
+  Cores da marca: vermelho #CC141D, vinho #9B0B2A, tinta #2B2324, cinza quente #6B5F60.
+  Nada essencial depende só da cor: impresso em preto e branco continua legível.
+  Marcadores: {{titulo}} {{tipo}} {{nome}} {{linhaRa}} {{ra}} {{frase}} {{evento}} {{sessao}} {{data}}
+  {{dataExtenso}} {{cargaHoraria}} {{modo}} {{funcao}} {{codigo}} {{urlValidacao}} {{qrCode}} {{emitidoEm}} {{instituicao}}
 -->
 <html xmlns="http://www.w3.org/1999/xhtml" lang="pt-BR">
 <head>
@@ -14,40 +16,63 @@
   <title>{{titulo}}</title>
   <style>
     @page { size: A4 landscape; margin: 0; }
-    body { margin: 0; font-family: Helvetica, Arial, sans-serif; color: #1f2933; }
+    body { margin: 0; font-family: Helvetica, Arial, sans-serif; color: #2B2324; }
     .folha { position: relative; width: 297mm; height: 210mm; }
-    /* openhtmltopdf: caixas absolutas precisam de largura e altura explícitas (right/bottom não esticam). */
-    .moldura { position: absolute; top: 10mm; left: 10mm; width: 276mm; height: 189mm;
-               border: 0.6mm solid #b5121b; }
-    .moldura-interna { position: absolute; top: 13mm; left: 13mm; width: 270.6mm; height: 183.6mm;
-                       border: 0.2mm solid #d9a3a6; }
-    .faixa { position: absolute; top: 13.2mm; left: 13.2mm; width: 6mm; height: 183.6mm; background-color: #b5121b; }
-    .conteudo { position: absolute; top: 28mm; left: 34mm; width: 236mm; }
-    .instituicao { font-size: 11pt; letter-spacing: 2px; text-transform: uppercase; color: #6b7280; }
-    .titulo { font-size: 30pt; font-weight: bold; color: #b5121b; margin-top: 6mm; }
-    .certificamos { font-size: 13pt; margin-top: 12mm; color: #4b5563; }
-    .nome { font-size: 26pt; font-weight: bold; margin-top: 3mm; color: #111827; }
-    .ra { font-size: 11pt; color: #6b7280; margin-top: 1mm; }
-    .frase { font-size: 13pt; line-height: 1.5; margin-top: 7mm; width: 200mm; }
-    .rodape { position: absolute; left: 34mm; top: 150mm; width: 236mm; }
-    .rodape table { width: 100%; border-collapse: collapse; }
-    .rodape td { vertical-align: bottom; font-size: 9pt; color: #4b5563; }
-    .assinatura { border-top: 0.8px solid #4b5563; width: 75mm; padding-top: 2mm; }
-    .verificacao { text-align: right; }
-    .codigo { font-size: 12pt; font-weight: bold; color: #111827; letter-spacing: 1px; }
-    .qr { width: 28mm; height: 28mm; }
-    .url { font-size: 7pt; color: #6b7280; }
+
+    /* Faixa lateral da marca e moldura fina */
+    .faixa { position: absolute; top: 0; left: 0; width: 7mm; height: 210mm; background-color: #CC141D; }
+    .faixa-fina { position: absolute; top: 0; left: 8.2mm; width: 0.8mm; height: 210mm; background-color: #9B0B2A; }
+    .moldura { position: absolute; top: 9mm; left: 17mm; width: 270mm; height: 191mm; border: 0.3mm solid #CFC4C5; }
+
+    /* Cabeçalho: símbolo, nome do sistema e instituição */
+    .cabeca { position: absolute; top: 18mm; left: 28mm; width: 250mm; height: 16mm; }
+    .cabeca td { vertical-align: middle; }
+    .logo { width: 14mm; height: 14mm; }
+    .sistema { font-family: "Times New Roman", Times, serif; font-weight: bold; font-size: 15pt; color: #2B2324; }
+    .instituicao { font-size: 7.5pt; letter-spacing: 1.6px; text-transform: uppercase; color: #6B5F60; padding-top: 0.6mm; }
+    .tipo { font-size: 7.5pt; letter-spacing: 1.6px; text-transform: uppercase; color: #6B5F60; text-align: right; }
+
+    /* Corpo */
+    .corpo { position: absolute; top: 44mm; left: 28mm; width: 235mm; height: 112mm; }
+    .titulo { font-family: "Times New Roman", Times, serif; font-weight: bold; font-size: 27pt; line-height: 1.1; color: #9B0B2A; }
+    .traco { width: 24mm; height: 0.9mm; background-color: #CC141D; margin-top: 4mm; }
+    .certificamos { font-size: 11pt; color: #6B5F60; margin-top: 7mm; }
+    .nome { font-family: "Times New Roman", Times, serif; font-weight: bold; font-size: 26pt; line-height: 1.12; color: #2B2324; margin-top: 2mm; }
+    .ra { font-size: 9.5pt; letter-spacing: 0.8px; color: #6B5F60; margin-top: 1.5mm; }
+    .frase { font-size: 12pt; line-height: 1.55; color: #2B2324; margin-top: 6mm; width: 225mm; }
+
+    /* Rodapé: organização, emissão, código e QR Code */
+    .rodape { position: absolute; top: 160mm; left: 28mm; width: 250mm; height: 34mm; }
+    .rodape table { width: 250mm; border-collapse: collapse; }
+    .rodape td { vertical-align: bottom; font-size: 8.5pt; color: #6B5F60; }
+    .assinatura { border-top: 0.3mm solid #2B2324; width: 78mm; padding-top: 2mm; color: #2B2324; }
+    .rotulo { font-size: 7pt; letter-spacing: 1.4px; text-transform: uppercase; color: #6B5F60; }
+    .forte { color: #2B2324; font-weight: bold; }
+    .codigo { font-family: "Courier New", Courier, monospace; font-weight: bold; font-size: 13pt; letter-spacing: 1px; color: #2B2324; }
+    .qr { width: 27mm; height: 27mm; }
+    .url { font-size: 6.5pt; color: #6B5F60; }
   </style>
 </head>
 <body>
   <div class="folha">
-    <div class="moldura"></div>
-    <div class="moldura-interna"></div>
     <div class="faixa"></div>
+    <div class="faixa-fina"></div>
+    <div class="moldura"></div>
 
-    <div class="conteudo">
-      <div class="instituicao">{{instituicao}} · Auditório Inteligente</div>
+    <table class="cabeca" cellpadding="0" cellspacing="0">
+      <tr>
+        <td style="width: 17mm;"><img class="logo" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAPAAAADwCAYAAAA+VemSAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAABaHSURBVHhe7Z1/qCXnWcf3z/6XkDmX1uwcbqpS4g+0FqFpqRgIhVSUBNEQKK0rbdqUFgml1Y3FslAxYsH4R8tGDEQRCQhaRUoU1EUQS/ae7W3TpGtjkm02tdtEaxpJua0oRz5z7mxmnzk/Zs6Z99e83wc+hNy9d2bOnPc7z/M+7/O8c+JEgjYr9m8+KE7e2mS2Nz11UEzPCNGFxXgxY6jYv9mONdkOdvj6/ZtqYc6K6WOzYno4m0znQrjkYFJenE2m547Ffq+E3dEe39t/w/lJefdsUp49vomtmytEGMpLFyblIzgUxqkdu1lbJdpi+mj7pgkRKUSEe9NT5/b3X2fHcxZWhccLT/ty6+YIkQpFeYRnfnzvxjfbMT5K44NWoYi9EUIkzsFk+rnZDSdvsWN+FFZljvmASz64ECPj3GiEfHjd/vUHk/KBJR9SiFGzCK0TTngtklPlFfvBhMgFcjznJ9P7rDaitoXXVbgsRM3BZPqFJLxxlV1WwYUQbYryStTZaibuWhYSYg1FecTU0monuC1Kzsqj1gULIVqQ2LUaCmYXivJBe4FCiPWQJyJfZPXkzTh5VVK25OKEEB0opofkjay2nNuxeJWsEmJHqryR744neV4hhoPuO2/htOa8QjigmD5mtTa4Vdlme2IhxCDgHK3mBrPFtiNaKhLCJThJq72djUyZijSE8ABOcshupuOOIm1xI4QvivLKYMtLyjgLEYBierjzlj3s+9M6sBDCC+yMaTXZ2RbFGurnFSIYRXm0dSit9V4hwkPNtNXmRqNv0R5ICBGIorzTanStaUcNISKimB5aja40eV8hIqSrF5b3FSJCunhheV8hImaTF9ZbE4SImnNWs1eNqg81KwgRNyvXhRev9mz/gRAiIorpaavdylTzLET80FhktVu9XNv+ohAiUmy7oZoWhEiHVpODss9CJMW12ejZpLy05JeEEDFSlEdXe4VVvCFEgtRFHby/tPWPQoioubqDpfp+hUiPq33CWv8VIj2urgdr2xwh0mRR/7zkH4QQ8aMMtBAJs3hdypJ/EELEjwQsRMKoBlqIhJGAhUgYVWEJkTC8sPuM/aEQIg0kYCESRgIWImEkYCESRgIWImEkYCESRgIeKRdvv2P+tTvuugb7OyJ9JOCRgGBffOjh+fcvvzBfZ//z4kvzlx750/kz731/6xgiPSTgxLn0kY9uFO0q+9/vvDL/xqcemH/x5A+3jivSQAJOlKfves/86OlnrCa3Mrzyc/d8uHUOET8ScIJ88/d+32pwECO0ljdOCwk4IQ5/6MfmL3/+b63uBrVXDy5U57HnFnEiASeEa/HWhojlidNAAk6EK3/wWaszp/btv/zr1jWI+JCAE4CEVQh7/mP3t65FxIUEHDmEskNlm/say0xf/tG3tK5JxIMEHDmXP3HG6sqrURxir0nEgwQcMXhf1mhD2v9973vywhEjAUdMqLmvNaIAe20iDiTgiKGwIgb773/+l9a1iTiQgCMmdPhcG2G0ijviRAKOlCd+6m1WR0FN7YhxIgFHCu2BMZmaHeJEAo4U+nVjMiWy4kQCjhSqoGIyOqDsNYrwSMCRQsgak9H4b69RhEcCjhSSRjEZO3/YaxThkYAjRVlo0QUJOFIoo2T9NRbjgWKvUYRHAo4YenJjsO9+5cnWtYk4kIAjhnlnDMZmAvbaRBxIwBFD+WIMYbTmv/EiAUcO/bgh7ZV/ONe6JhEPEnDk0Isb0gt/9dbbW9ck4kECToBQu3LQzmivRcSFBJwIhLI+jcyztpaNHwk4EUho+drcjj5krfumgQScEE++7datX2TW1diJUvPedJCAEwNPzBY3LoywWZ43LSTgRKG4Ysjs9H8++uea8yaIBJwweMtd35eEN1fInC4S8AhgboxH7prkYh7NEhHb1tpjibSQgEcGXpnSRxrw2UWjCT9H7PZvRLpIwEIkjAQsRMJIwEIkjAQsRMJIwEIkjAQsRMJIwEIkjAQsRMJIwEIkjAQsRMJIwEIkjAQsRMJIwEIkjAQsRMJIwEIkjAQsRMJkK2C2kWHDdN4AyLYy/Jemd+1SETcXb7+j+p7Yw4vvjS2F6s0K7O/mQHYCZuM2tpNZZwwKXmli/1aEg++NbYPWGZvf5/a9ZSVgtpvpum8U+yPLG8cB0RKbzXcxfg8vbY8xVrIScN/9lNm2lXf02uMIfyBeHqZ9DBHnskVuNgLe5WXZEnEYiID6irc2XstqjzdGshHwtgOhNhIl9pjCHYh3143rc3jLRBYCJrExhEnEftglWmraM+99f+vYYyMLAbPEMJSxfGGPL4bj+Y/db2/51sbe2Pb4YyMLAT93z4ftd7uTsWacS5LEJ5uWifpaDi8oz0LAvI1gaNOb/IaDNy7u+o6nZZZD8jELAcOuSaxlxjFzWnN0QZ+1+b6Ww2tkshEwYa8LI1PKvM2eT2yG3ISLByvGQ8Geb4xkI2Ay0V2rebaxHOZbQ0IduivjoZrLK1OzETAMmY1eZlR6MZ+z5xXXsqkWfVfj4WDPOVayEjAMtca4yvDyqqFeDnPSVw8u2Fs2qOW2Vp+dgGGIKp9NhpfRUtNrsCbr+p7nJl7IUsCwS51tVyORknuW2ofXxXJYMlpGtgKGbTpdtjEKFHL0xmTnXXvd3DvGshYw9Ok13cXwxrnMjbmnfVs3tzHEm8s9XUX2AgaKCb5/+QU7PpwYu0aMtcCApTrXGebatOHCAgn4GJcVQcuMgT6W7V+YHpBAch0u14Z4c1nn3YQE3MBVTe4qYyAy8FMVMsJl/uljClKbatCvRQJeAqLyaXgu2hRTCa154JCY85EAbJq6wNpIwCugGdxXSNg05sixNqKzJOaqpnyT5VRd1QcJeA3Ms3wlt6xxXrxc6Lke4SriIXQNYXj5WB9oMSABb4B5sY8lkXWGmNmkzdfm5Tw0mEb4TOotM86fyrQiFBJwR3wtj2wyEkb1WyQQ9K4JMB5QHIdSR+bhoSIOayQT1RiyGQm4B6w7+sy4djXCTKIEwFMj7hquufn/UP9urJ8l58qqvkjAPcEr4KlkwxsPlV0jityQgLckVm+copHtz2EHSRckJ+Avveknqjnb5dO/Nf+PP/mzihc++akq7Dq86Udav+8SvHGoZZWxGJ1KvhNVF278wfmzpz44//pHf+OaMfT0L7+7Gl/292MmKQE/9TPvnL/yj/80/+6XnlgK//Zv7/7V1t+5xnc10hgslNe9+K475//1N59vjZ0awnhf2f4hSEbAz33gI62bvYoX/+iRIN6YddsQxR+pGVFLiLnuN377d1tjZRV4ZPv3MZKEgHki2hu8iW//xV95FzFQ+OCznjolI1wOscEBIfO3PvuHrTGyCZyGPVZsRC9gbv53/u7vWze3C/zdl3/8p1vH9EH10AlUvRSbsbbM2zHsPfIBD3HmuHZsdIFwOvY5cfQCJtlgb2wf+BKefOvPto7rCwZurvNj1nSZ54ZqQEB8RGJ2TPSBZKk9bkxEL2AKD+xN7QsiJnlhj+2Luu0uF4+Mx6V+OmQlFVOZbSO3JrG/zC56AW8b/lhePT+rlgns8X1DaD3WpScelKFC5SZEXFyLHQPbwMqGPX5MRC/gdSn/bYglMYGHoOzRd0/t0Fb3Mofumqoh0uJhbb/3XbDniInoBXzlwc+0buiuxDSvqcPr1DLXeDh2nQyxHLQKagCGFi8OxJ4nJqIXcJ/13z7wYCDDbc8XEsRMCEqIHeN6Mg8ZHjYxibaGqir7HQ9B7JvFRy9gQs2hn6o1ZChDLTNtAjHTyB6yxa9uXeShEjIhtQ6WibZZ4+1K7FVZ0QsYXHlhSKV0DkFXNeCfOFP1Jg+9yQBFFjwsWPbhPLEKtgnJqqFzJE1i976QhIDB5VMWCMHsOVOARgAEB3jKZt9vLXSE2fw5YXD9N7Ekn/rCioKryAx4MMQ2xVpGMgLmZlLjbG/0kPCQCFF+KfpBnbL97oYE8cY6tbIkI2BAxEMUdqyDxf+QlVtiNVRWEU3Y72xIOH5KD/GkBFzj+gkcS9GHeI1NraRDQISXQtjcJEkBQ1WauORLGBK8fUpP47HCd+1yvgspJKyWkayAwcXCvYWnfsg66pxhCdF1yAwxFfb0JWkBg4vSuWXIG/uDMNaH14VYSmu3JXkBw5DF6+uQN3YPc12Xa7s1PBxCbL80NKMQMAzVPtYFeePhwesSytp77YLQ7aVDMhoBA2t3uzZwdwVvrEz1MHz1tp/z4nWB721My4SjEjD4WCtuwgODAWivQ2wGIbkuzmlCb/nYIqfRCbiGrXh8JEFqGIhjerK7hIIMnw9ZSGWXyb6MVsDgY/HfwsCMfSO0UOD9mOf6fLAy3x3zVGfUAgYf5XcWBigDdWzh2rYwrWG5xsdKQRPm1SQ37fWMidELGBhArssvl8GA5bypFMYPDQ9P1nN9rQ40yaUxJQsB17huQVsHc+SxLF1sgqkLU4lQ9zr14ow+ZCVgINEUwiPUcG4G2Ni8A1EOhRG+pytNiHhyWxEIIuAvTt80f+odt82f+ZV7qhAT+PK/9ot3zy/8wBtbvz80iMd3FtSCd+IaUs9cM8dkvu87WWghwvGVPPzXX/ilarxevv+T1dh99n0fml9858/PD9/o/6HsXcBfecvbqw3l6tc6Wr71mYeqm2H/zgWEtKEHHnANvHiLHTJSaGfDyzFwfRVfrAOv66skkrH777/z6daYrWGbYF9jt8argPGw9kOv4vmP/2blqe0xhiYGb9wEz0wChkHpy6NsgocK+QPuk+9M8jp8et3n7v211hhdBYk7H5EkeBMwoaL9oJvgaedDxOCznK8PVHoRsbBnF9foesDyQOM8DEKiAr4He02h8el1EeLX7/v11tjcBM7KHssFXgTMTVgXeqyDwet60Nb4LKjfBQYw96aaf536YCW4GvuZlkGWuP59PGv9pvoYphOb8Ol1cR7Mc+2Y7ALhtI85sRcBM+m3H7APzIuf+Mm3to7rCl8tbT7g/oVazhkSn14XEO+2TqeGJK097tB4EXCf+cMqeKL5zNjijfFMYxj8qeO7PJVzrUu0doU9tu2xh8aLgLcNQywvPfzH3vcx5stkLmgHlXBPiAYRIj0iPjv2tgGnY48/NF4E/M1PP9j6cLsQoqKJ9U7Xm8uLBaFaNKv2xocebo23XXCdhPUi4G2yeJvwOR9qwsAKWW00ZqhSC9U5RGRHhGfH2S4QhtvzDI0XAfdZ/+0Dc2t7Ll9QdBGyJHNMkKCivDRUEQsRnR1bQ8BSnD3X0HgRMK+jHPrpVoN397VovgwGnoS8HQiXRGHIunAiOTumhsJHvsaLgMGVFwayfT7W3NaBR/a5PUzKMMdFOKE8LmxboNEVH94XvAkYKDywH3QoyBxSq2rP6Rt6f8lax1RyGAssB7HGbu+Zb1hZ2HWNdx3Vy+M9RYVeBUxGDm9pP/BQEKZTNGLPGwK8C1VSYykI2Raqu/BGPtdx1+Ei09zEZ+UgeBUw8GSiUcF+8CEhueXrCdgFMtd8sTkVhTCdCJVRXoXLaRzg1X1P5bwLuIansr0BQxLDvNiCV2auTIidQt1xH5gy8JBCtCGTUstwPd8Fpoeu13yXEUzA4DIDCL7LL/vCtdE8kWqYTfadgRuisKYrrIAMXUhkIaIMFfEFFTDs2ujQBV+tXbtA8os5M6FnrAkwpgDcT5bOUtjtkWUcl/NdCFmLAMEFDOxi4GqduCb0enFfSIQwd2adlNDU1ytjaogKKB3l/HjY1HbWdB3dQahqwCYnZsX0tP1hCFxnB4EkAyGVPXdKsAzDwEFYLMs0P1/XghLm382/qzcMqHuL7TlTgrzHUM0z64hl2nBitjc9ZX8YiiE7QVaBp3/6rve0zj1G8JoIMoVwdwgQlWsnEKIjbh1RCRiG6sXcBFnq1L2xWODL68aYFD3x+F55u/1haIbYDaELOXnjseLD6wJOxeeuMF05cVCcvNX+MAYQseuCjxp54/Tw5XUBZ+KzuqoPJ2Y3nLzF/jAmfGQTQd44HXx5XYh99eLE4XX719sfxoaP9bwaeeN48el1IYX6gRPYwaR82f5DbCAqH/NiwBuzo2CI0jixHMTk6yEeS2dbF44FPP2C/YcY8VHT2oQB4+t9TWI5FPn4WJWoibGGfiVFeaUS8GxSnm39Y8S47iqxMIB8v/Mmd1iu8RVx1cTWxbaRYvrYQsCRVGP1wUflloUBFds64NhgqcbnPBdi6iPvR3l2EUJHupS0Cdc7K6yCDpwY1wRThrDVdYvpMlKa77bYm56qBHxuf/91KSSyluF7XtyE88a6PpgKJApJGLpuZllGUvPdJTy+t/+GSsDHiazP2V9ICebFIQYBIORkn+KBYFWBOWeo74yHRlLzXUsxPbwqXuz8ZHpf65cSg0Hhcs+tTRDOU2SQ9MBwDGv6vue4TWjuH8PD9kJRPniNgGfF/s32l1KFiqpQT3ZgXsUTPuXwbEgIk4mQfC4HLSN5r9uAHoZrBLwQ8fTQ/mKqhPbGNTmH16HD5JqxeN2rFOUV8lZWv6MIoy2hvXENgwgPMPbsNaLF28bw8IQxed2aVvhcG1kt+8tjIBZvXEOIzZIJ88ExDC7Wxp9934eCh8hNRud1m9xw8har3atGdUfrD0ZCLN64CddD2ySFBKnMmZnTUpnG9MB3MU0Xxuh1aw4m5UWr2WtsVpR32j8aE7F5YwuZbAYg2exYPAhhP4KltdPl63F2ZdRe9ximuVazLRtTMmsVvovkdwFR4+0QEOGqK0+NZ+X4RCqE+DE/6Jpk03SyKnllbexeuIYvnC/e9UZ6rkDYeMSaWuRNECSfsfkzMsPNv4vZq64jt7bPTt63thy8cA0DgIEd2/xYrIYIwVUkEiVdvW9tuXjhJgwIvJMdLCIeSPiNfSluGb28b21jzkivg0SXrw31RDeYj2fbyllMD3t539qq8sqiPGodMBMYMKkkcsYKicaYNlIPAe2+Vpud7WBSPmAPmBuhC/BzpG4Msd9FdhTTR60mexmuezYpL7UOnCGx1PaOmZxrxy306F/T87utEUqn2vDvgli6a8aCureWUJRHO4XO1mJ8BUsMKLzeHvVPr2arrPMmG2O30lAovO6OwuRNHG9W58KYVLdPKGqqQv933VktQ0nMr0G1F9MOhcnrYY/2rZaMutpiA7w0NoKPAUJsPHOq5ZrbQn0ynpaa81xKHXenvDRI0mqTLfqGlZnuCxVElGyG2ArXByT16At+6h23tT672EBRHj2+d+ObrdacGSfLuchjV9iOlh7g1ENtQmO6l/RCuN04PynvthpzbtWrSYvyir0Y0R8EjefCQyNqelutWELCFACxcn2ExRLsQBTlURDx1nb4+v2bcupc8gnLK3U7YN0CaIXlAspH6fbBs3J+zWEdUZRXvIbNq6yq1lJ22iu1uJsguGbfLyJc1yfcRNlhv5AI9pKw6mMHxfSMvVAhhKU863SpaBer+oiV3BJiKU4qrIa2KkOtZSYhrkIvwaC1za7t8Lr961N7cbgQLuDFgdHNd7saS02q3BI5wh7OS99hlKIdFNN7tWYscqBqvS2mp6NNVG1rfKBFR5Pmx2KE4KCK6Wmmj3bsj85me9NThBitmyBEcpSXcEyj87hd7DhjfVbhtUgJwuQLk/KRpDLLro2aUMQszyzipLyEaBmnWXrbPla1LO5NT3HDZpPpORWHiACco0SYBCw1/3aMxmD/D0Tdo0h7xmXaAAAAAElFTkSuQmCC" alt="Auditório Inteligente" /></td>
+        <td>
+          <div class="sistema">Auditório Inteligente</div>
+          <div class="instituicao">{{instituicao}} · Faculdade de Computação e Informática</div>
+        </td>
+        <td class="tipo" style="width: 60mm;">Certificado digital</td>
+      </tr>
+    </table>
+
+    <div class="corpo">
       <div class="titulo">{{titulo}}</div>
+      <div class="traco"></div>
       <div class="certificamos">Certificamos que</div>
       <div class="nome">{{nome}}</div>
       <div class="ra">{{linhaRa}}</div>
@@ -55,23 +80,27 @@
     </div>
 
     <div class="rodape">
-      <table>
+      <table cellpadding="0" cellspacing="0">
         <tr>
-          <td>
-            <div class="assinatura">Organização do evento<br />{{evento}}</div>
-            <div style="margin-top: 3mm;">Emitido em {{emitidoEm}}</div>
+          <td style="width: 92mm;">
+            <div class="assinatura">
+              <span class="rotulo">Organização do evento</span><br />
+              <span class="forte">{{evento}}</span>
+            </div>
           </td>
-          <td class="verificacao">
-            <table style="width: auto; margin-left: auto;">
-              <tr>
-                <td style="text-align: right; padding-right: 4mm;">
-                  Código de verificação<br />
-                  <span class="codigo">{{codigo}}</span><br />
-                  <span class="url">Confira a autenticidade pelo QR Code<br />ou em {{urlValidacao}}</span>
-                </td>
-                <td><img class="qr" src="{{qrCode}}" alt="QR Code de verificação" /></td>
-              </tr>
-            </table>
+          <td style="width: 50mm;">
+            <span class="rotulo">Emitido em</span><br />
+            <span class="forte">{{emitidoEm}}</span><br />
+            <span class="rotulo">Carga horária</span><br />
+            <span class="forte">{{cargaHoraria}}</span>
+          </td>
+          <td style="text-align: right; padding-right: 4mm;">
+            <span class="rotulo">Código de verificação</span><br />
+            <span class="codigo">{{codigo}}</span><br />
+            <span class="url">Confira pelo QR Code ou em<br />{{urlValidacao}}</span>
+          </td>
+          <td style="width: 28mm; text-align: right;">
+            <img class="qr" src="{{qrCode}}" alt="QR Code de verificação" />
           </td>
         </tr>
       </table>

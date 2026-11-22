@@ -67,3 +67,31 @@ Abra `http://localhost:5173`. Para entrar direto, rode no console do navegador `
 ## Publicar (só depois do vídeo da Sprint 3)
 
 Copiar o conteúdo de `app/` para `backend/src/main/resources/static/`, mantendo `demo-concorrencia.html`, e fazer o deploy de sempre. Os arquivos antigos (`js/app.js`, `js/inscricoes.js`, `js/auth.js`, `css/style.css`) podem ser apagados.
+
+## Sprint 4
+
+Telas novas e o que mudou (API em `docs/api-sprint4.md`, na raiz do repositório):
+
+| Onde | Arquivo | O que tem |
+|---|---|---|
+| Cadastro, Meu perfil, conta Microsoft sem RA | `js/inicio.js`, `js/telas/participante.js` | RA (máscara 0000-0000, só dígitos na API) e modalidade; diálogo que não fecha enquanto falta o RA |
+| Catálogo | `js/telas/participante.js` | Badge Presencial/Online/Híbrida, carga horária e escolha "Como você vai assistir?" na híbrida |
+| Minhas inscrições | `js/telas/participante.js` | Modo, presença (porta ou códigos), campo "Código da transmissão", "Não compareceu" |
+| Meus certificados | `js/telas/participante.js` | Lista, Baixar PDF e Como validar |
+| Porta do evento | `js/telas/porta.js` | Leitura contínua do RA (leitor USB digita e dá Enter), entrada/saída, resultado em cores, extra, inscrever na hora, busca por nome, últimas 10 leituras e códigos da transmissão com tela cheia |
+| Gerenciar sessão | `js/telas/sessao.js` | Abas Inscritos, Presença (tolerância, liberar vagas, códigos), Materiais (envio com progresso, notas), Voluntários e Certificados |
+| Formulário de sessão | `js/telas/gestao.js` | Tolerância, carga horária e códigos exigidos |
+| Relatórios | `js/telas/relatorios.js` | Filtros, totais, lista nominal e exportação CSV/PDF |
+| Validação pública | `validar-certificado.html` | Página do QR Code, sem login |
+
+O modelo do PDF do certificado fica no back-end: `backend/src/main/resources/templates/certificado.html`.
+
+### Dados de exemplo da Sprint 4
+
+```bash
+bash dev/gerar-mock.sh && bash dev/gerar-mock-sprint4.sh
+```
+
+O servidor de exemplo trata qualquer número no caminho como `1` (ex.: `/api/gestao/sessoes/12/materiais` lê `gestao-sessoes-1-materiais.json`). Downloads de PDF e CSV não funcionam com os dados de exemplo: precisam do back-end.
+
+Rotas para conferir: `#porta/11`, `#sessao/1/11/presenca`, `#sessao/1/12/certificados`, `#relatorios`, `#minhas`, `#certificados` e `/validar-certificado.html?codigo=K7QM-2XPA-9RTD`.

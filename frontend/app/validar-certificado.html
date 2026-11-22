@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Validar certificado · Auditório Inteligente</title>
+  <meta name="description" content="Confira se um certificado do Auditório Inteligente (Mackenzie FCI) é válido.">
+  <link rel="icon" href="img/simbolo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@500&display=swap">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body class="pagina-publica">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="simbolo" viewBox="0 0 48 48"><rect width="48" height="48" rx="10" fill="#CC141D"/><circle cx="24" cy="15" r="3.6" fill="#fff"/><path d="M13 23.5a14.5 14.5 0 0 0 22 0" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/><path d="M9.5 29.5a19.5 19.5 0 0 0 29 0" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" opacity=".8"/><path d="M6.5 35.5a24 24 0 0 0 35 0" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" opacity=".6"/></symbol>
+      <symbol id="i-check" viewBox="0 0 20 20"><path d="M4.5 10.5l3.5 3.5 7.5-8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-alerta" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="M10 6.5v4"/></g><circle cx="10" cy="13.5" r="1" fill="currentColor"/></symbol>
+      <symbol id="i-baixar" viewBox="0 0 20 20"><path d="M10 3v10M6 9l4 4 4-4M4 17h12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    </defs>
+  </svg>
+
+  <main class="validacao">
+    <a class="marca" href="./">
+      <svg width="36" height="36" aria-hidden="true"><use href="#simbolo"/></svg>
+      <div><strong>Auditório Inteligente</strong><span>Universidade Presbiteriana Mackenzie · FCI</span></div>
+    </a>
+
+    <section class="painel painel-corpo validacao-caixa">
+      <h1>Validar certificado</h1>
+      <p class="texto-ajuda">Digite o código impresso no certificado, ao lado do QR Code.</p>
+      <form id="form-validar" class="form-validar" novalidate>
+        <label class="sr-only" for="codigo">Código de verificação</label>
+        <input class="campo-codigo" id="codigo" name="codigo" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="14" placeholder="XXXX-XXXX-XXXX" required>
+        <button class="btn btn-primary" type="submit">Validar</button>
+      </form>
+      <div id="resultado" aria-live="polite"></div>
+    </section>
+
+    <p class="texto-ajuda validacao-rodape">Esta página confere os dados direto no sistema da organização. Se o certificado não aparecer aqui, ele não foi emitido pelo Auditório Inteligente.</p>
+  </main>
+
+  <script>
+    (function () {
+      const form = document.getElementById("form-validar");
+      const campo = document.getElementById("codigo");
+      const resultado = document.getElementById("resultado");
+      const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      const limpo = (v) => String(v || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12);
+      const formatado = (v) => limpo(v).replace(/(.{4})(?=.)/g, "$1-");
+      const dataBr = (iso) => { if (!iso) return ""; const [a, m, d] = iso.split("-"); return `${d}/${m}/${a}`; };
+      const horas = (n) => n == null ? "" : `${Number(n).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} h`;
+      const TIPO = { PARTICIPANTE: "Participação", VOLUNTARIO: "Voluntariado" };
+      const MODO = { PRESENCIAL: "Presencial", ONLINE: "Online" };
+
+      campo.addEventListener("input", () => { campo.value = formatado(campo.value); });
+
+      async function validar(codigo) {
+        const c = limpo(codigo);
+        if (c.length < 8) {
+          resultado.innerHTML = `<div class="selo-validacao selo-invalido"><svg width="22" height="22"><use href="#i-alerta"/></svg><div><strong>Código incompleto</strong><span>Confira o código no certificado.</span></div></div>`;
+          return;
+        }
+        resultado.innerHTML = `<p class="texto-ajuda">Conferindo…</p>`;
+        let res;
+        try { res = await fetch(`/api/publico/certificados/${encodeURIComponent(formatado(c))}`); }
+        catch (e) { resultado.innerHTML = `<div class="selo-validacao selo-invalido"><svg width="22" height="22"><use href="#i-alerta"/></svg><div><strong>Sem conexão</strong><span>Não foi possível falar com o servidor. Tente de novo.</span></div></div>`; return; }
+        if (res.status === 404) {
+          resultado.innerHTML = `<div class="selo-validacao selo-invalido"><svg width="22" height="22"><use href="#i-alerta"/></svg><div><strong>Certificado não encontrado</strong><span>Nenhum certificado com o código <b class="dado">${esc(formatado(c))}</b>. Confira se digitou certo.</span></div></div>`;
+          return;
+        }
+        if (!res.ok) {
+          resultado.innerHTML = `<div class="selo-validacao selo-invalido"><svg width="22" height="22"><use href="#i-alerta"/></svg><div><strong>Não foi possível conferir agora</strong><span>Tente de novo em instantes.</span></div></div>`;
+          return;
+        }
+        const d = await res.json();
+        if (!d.valido) {
+          resultado.innerHTML = `<div class="selo-validacao selo-invalido"><svg width="22" height="22"><use href="#i-alerta"/></svg><div><strong>Certificado não é válido</strong><span>Código ${esc(d.codigo || formatado(c))}.</span></div></div>`;
+          return;
+        }
+        const linhas = [
+          ["Nome", esc(d.nome)],
+          d.raMascarado ? ["RA", `<span class="dado">${esc(d.raMascarado)}</span>`] : null,
+          ["Evento", esc(d.eventoTitulo)],
+          ["Sessão", esc(d.sessaoTitulo)],
+          ["Data", `<span class="dado">${dataBr(d.dataSessao)}</span>`],
+          ["Carga horária", esc(horas(d.cargaHoraria))],
+          ["Tipo", `${esc(TIPO[d.tipo] || d.tipo)}${d.funcao ? ` (${esc(d.funcao)})` : ""}${d.modo ? ` · ${esc(MODO[d.modo] || d.modo)}` : ""}`],
+          d.emitidoEm ? ["Emitido em", `<span class="dado">${new Date(d.emitidoEm).toLocaleDateString("pt-BR")}</span>`] : null,
+          ["Código", `<span class="dado">${esc(d.codigo)}</span>`],
+        ].filter(Boolean);
+        resultado.innerHTML = `
+          <div class="selo-validacao selo-valido"><svg width="22" height="22"><use href="#i-check"/></svg><div><strong>Certificado válido</strong><span>Emitido pelo Auditório Inteligente.</span></div></div>
+          <dl class="dados-certificado">${linhas.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
+          <a class="btn btn-secondary" href="/api/publico/certificados/${encodeURIComponent(d.codigo)}/pdf" target="_blank" rel="noopener"><svg width="16" height="16"><use href="#i-baixar"/></svg>Abrir PDF</a>`;
+      }
+
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const c = formatado(campo.value);
+        const url = new URL(location.href);
+        url.searchParams.set("codigo", c);
+        history.replaceState(null, "", url);
+        validar(c);
+      });
+
+      const inicial = new URLSearchParams(location.search).get("codigo");
+      if (inicial) { campo.value = formatado(inicial); validar(inicial); }
+      else campo.focus();
+    })();
+  </script>
+</body>
+</html>

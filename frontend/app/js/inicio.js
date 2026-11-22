@@ -1,12 +1,12 @@
 // Auditório Inteligente · login, menu por papel e inicialização.
 
 const MENU = {
-  PARTICIPANTE: [{ itens: [["catalogo", "Catálogo", "i-busca"], ["minhas", "Minhas inscrições", "i-ingresso"]] }],
-  ASSISTENTE: [{ itens: [["porta", "Porta do evento", "i-porta"], ["catalogo", "Catálogo", "i-busca"], ["minhas", "Minhas inscrições", "i-ingresso"]] }],
+  PARTICIPANTE: [{ itens: [["catalogo", "Catálogo", "i-busca"], ["minhas", "Minhas inscrições", "i-ingresso"], ["certificados", "Meus certificados", "i-certificado"]] }],
+  ASSISTENTE: [{ itens: [["porta", "Porta do evento", "i-porta"], ["catalogo", "Catálogo", "i-busca"], ["minhas", "Minhas inscrições", "i-ingresso"], ["certificados", "Meus certificados", "i-certificado"]] }],
   ORGANIZADOR: [
-    { titulo: "Gestão", itens: [["visao", "Visão geral", "i-painel"], ["eventos", "Eventos", "i-agenda"], ["locais", "Locais", "i-local"], ["usuarios", "Usuários", "i-pessoas"]] },
+    { titulo: "Gestão", itens: [["visao", "Visão geral", "i-painel"], ["eventos", "Eventos", "i-agenda"], ["relatorios", "Relatórios", "i-relatorio"], ["locais", "Locais", "i-local"], ["usuarios", "Usuários", "i-pessoas"]] },
     { titulo: "No dia", itens: [["porta", "Porta do evento", "i-porta"]] },
-    { titulo: "Como participante", itens: [["catalogo", "Catálogo", "i-busca"], ["minhas", "Minhas inscrições", "i-ingresso"]] },
+    { titulo: "Como participante", itens: [["catalogo", "Catálogo", "i-busca"], ["minhas", "Minhas inscrições", "i-ingresso"], ["certificados", "Meus certificados", "i-certificado"]] },
   ],
 };
 
@@ -62,6 +62,7 @@ async function entrarNoSistema(usuario) {
   document.getElementById("conta-iniciais").textContent = iniciais(usuario.nome);
   montarMenu(usuario.papel);
   await renderizarRota();
+  if (usuario.precisaInformarRa) pedirRa();
   atualizarSino();
   clearInterval(intervaloSino);
   intervaloSino = setInterval(atualizarSino, 60000);
@@ -104,23 +105,55 @@ document.querySelectorAll("[data-login-aba]").forEach((aba) => {
 });
 
 async function enviarLogin(form, caminho, mensagemOk) {
+  limparErroRa(form);
   if (!form.checkValidity()) { mostrarInvalidos(form); return; }
+  const corpo = lerFormulario(form);
+  if ("ra" in corpo) {
+    corpo.ra = raDigitos(corpo.ra);
+    if (corpo.ra.length !== 8) { erroNoCampoRa(form, new Error("O RA tem 8 números.")); return; }
+  }
   const botao = form.querySelector('[type="submit"]');
   botao.setAttribute("aria-busy", "true"); botao.disabled = true;
   try {
-    const r = await api(caminho, { method: "POST", corpo: lerFormulario(form) });
+    const r = await api(caminho, { method: "POST", corpo });
     salvarToken(r.token);
     form.reset();
     if (mensagemOk) avisar(mensagemOk);
     await entrarNoSistema(r.usuario);
   } catch (e) {
-    avisarErro(e);
+    if (!erroNoCampoRa(form, e)) avisarErro(e);
   } finally {
     botao.removeAttribute("aria-busy"); botao.disabled = false;
   }
 }
 formLogin.addEventListener("submit", (e) => { e.preventDefault(); enviarLogin(formLogin, "/auth/login"); });
 formCadastro.addEventListener("submit", (e) => { e.preventDefault(); enviarLogin(formCadastro, "/auth/cadastro", "Conta criada."); });
+mascaraRa(document.getElementById("cad-ra"));
+
+/** Conta Microsoft sem RA: não deixa usar o sistema antes de informar. */
+function pedirRa() {
+  abrirDialogo({
+    titulo: "Falta o seu RA",
+    texto: "Para registrar presença na porta e emitir certificados, informe o RA do seu cartão do Mackenzie.",
+    corpo: `${campoRa("pr-ra")}
+      <label class="campo" for="pr-mod">Você estuda<select id="pr-mod" name="modalidade"><option value="PRESENCIAL">Presencial</option><option value="EAD">EaD</option></select></label>`,
+    confirmar: "Salvar",
+    travado: true,
+    aoAbrir: (form) => mascaraRa(form.querySelector("#pr-ra")),
+    aoConfirmar: async (d, form) => {
+      limparErroRa(form);
+      const ra = raDigitos(d.ra);
+      if (ra.length !== 8) { erroNoCampoRa(form, new Error("O RA tem 8 números.")); throw new Error("Confira o RA."); }
+      try {
+        estado.usuario = await api("/auth/perfil", { method: "PUT", corpo: { ra, modalidade: d.modalidade } });
+      } catch (e) {
+        if (erroNoCampoRa(form, e)) throw new Error("Confira o RA.");
+        throw e;
+      }
+      avisar("Perfil completo.");
+    },
+  });
+}
 
 // ---------------------------------------------------------------------------
 // Menu da conta
@@ -139,6 +172,7 @@ document.addEventListener("click", (e) => {
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") contaMenu.hidden = true; });
 
 document.getElementById("btn-sair").addEventListener("click", () => sairDoSistema());
+document.getElementById("btn-perfil").addEventListener("click", () => { contaMenu.hidden = true; ir("#perfil"); });
 document.getElementById("btn-trocar-senha").addEventListener("click", () => {
   contaMenu.hidden = true;
   abrirDialogo({

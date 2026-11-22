@@ -1,1 +1,4 @@
-[{"id":1,"nome":"Henrique Storai","email":"henrique.storai@auditorio.local","papel":"ORGANIZADOR","temSenha":true,"contaMicrosoft":false},{"id":7,"nome":"Ana Silva Oliveira","email":"ana.oliveira@mackenzista.com.br","papel":"PARTICIPANTE","temSenha":false,"contaMicrosoft":true},{"id":8,"nome":"Bruno Reis","email":"bruno.reis@gmail.com","papel":"ASSISTENTE","temSenha":true,"contaMicrosoft":false}]
+[{"id":1,"nome":"Henrique Storai","email":"henrique.storai@auditorio.local","papel":"ORGANIZADOR","temSenha":true,"contaMicrosoft":false,"ra":"10308763","modalidade":"PRESENCIAL"},
+{"id":7,"nome":"Ana Silva Oliveira","email":"ana.oliveira@mackenzista.com.br","papel":"PARTICIPANTE","temSenha":false,"contaMicrosoft":true,"ra":"32145678","modalidade":"EAD"},
+{"id":8,"nome":"Bruno Reis","email":"bruno.reis@gmail.com","papel":"ASSISTENTE","temSenha":true,"contaMicrosoft":false,"ra":"32200417","modalidade":"PRESENCIAL"},
+{"id":9,"nome":"Carla Mendes","email":"carla.mendes@mackenzista.com.br","papel":"PARTICIPANTE","temSenha":true,"contaMicrosoft":false,"ra":"32311902","modalidade":"PRESENCIAL"}]

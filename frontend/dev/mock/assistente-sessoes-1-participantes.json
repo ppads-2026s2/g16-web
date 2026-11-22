@@ -1,0 +1,2 @@
+[{"inscricaoId":341,"usuarioId":7,"nome":"Ana Silva Oliveira","ra":"32145678","ead":true,"status":"CONFIRMADA","modo":"PRESENCIAL","extra":false,"posicaoFila":null,"entradaEm":null,"saidaEm":null,"metodo":null,"presente":false},
+{"inscricaoId":342,"usuarioId":8,"nome":"Bruno Reis","ra":"32200417","ead":false,"status":"CONFIRMADA","modo":"PRESENCIAL","extra":false,"posicaoFila":null,"entradaEm":"2026-11-22T21:58:00Z","saidaEm":null,"metodo":"CARTAO","presente":true}]
