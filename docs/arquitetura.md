@@ -232,3 +232,40 @@ A notificação é gravada na mesma transação da regra (se a operação falhar
 ### 12.6 Fuso horário
 
 As datas e horas das sessões são guardadas sem fuso, no horário de São Paulo. O servidor do Render roda em UTC, então a aplicação fixa o fuso padrão em `America/Sao_Paulo` ao iniciar (`AuditorioInteligenteApplication`). Isso também corrigiu, nas telas da Sprint 2, o status "Ocupado" no Render, que estava 3 horas adiantado.
+
+### 12.7 Suporte ao front novo — organizadores, imagens e disponibilidade de locais
+
+Mudanças só de acréscimo: nenhum campo foi removido ou renomeado, e todo campo novo de entrada é opcional. O front antigo continua funcionando sem enviar nada novo.
+
+`organizadorId` nulo quer dizer "sem organizador" (o front novo sempre manda o campo, nulo quando a pessoa escolhe "Não informar"). Consequência: editar pelo front antigo, que não conhece o campo, tira o organizador do evento. A foto não tem esse problema: `imagemUrl` nulo mantém a atual.
+
+**Banco (`V4__organizadores_imagens.sql`):**
+
+| Mudança | Para quê |
+|---|---|
+| Tabela `organizador` (`sigla`, `nome`, `ativo`, `ordem`) com FCI, FCI-EXT, IAM e LAB-FCI | Lista fixa de quem organiza o evento. O sistema só lê; o organizador escolhe |
+| `evento.organizador_id` (opcional) | Eventos antigos ficam sem ("Organizador não informado" no front) |
+| `evento.imagem_url` e `espaco.imagem_url` (opcionais) | Endereço público da foto de capa |
+
+**Rotas novas:**
+
+| Rota | Quem | O que faz |
+|---|---|---|
+| `GET /api/organizadores` | Qualquer pessoa logada | Organizadores ativos, na ordem do campo `ordem` |
+| `POST /api/imagens` (multipart: `arquivo`, `pasta`) | ORGANIZADOR | Manda a foto para o Supabase Storage e devolve `{ "url": ... }` |
+| `GET /api/espacos/disponiveis` | ORGANIZADOR | Locais livres num período (F03 da visão e escopo) |
+
+**Imagens no Supabase Storage.** O arquivo vai para um bucket **público** pela API REST do Storage, sem SDK, usando a chave *service_role*, que fica só no servidor. No banco fica só o endereço. Decisões:
+
+- O formato é conferido pelos **primeiros bytes** do arquivo (JPG, PNG ou WebP), não pela extensão nem pelo `Content-Type`, que quem envia controla. Limite de 5 MB.
+- O nome no Storage é sempre gerado pelo servidor: `{pasta}/{UUID}.{extensão}`.
+- Ao gravar `imagemUrl` num evento ou espaço, só são aceitos endereços deste bucket com caminho nesse formato. Isso impede gravar link de qualquer site.
+- `imagemUrl` nulo mantém a foto atual (o front antigo não apaga nada ao editar); `removerImagem: true` tira a foto; `imagemUrl` tem prioridade se vierem os dois.
+- Ao trocar ou remover, o arquivo antigo é apagado do Storage **depois do commit**. Uma falha aqui só gera log.
+- Sem as variáveis do Storage, `POST /api/imagens` responde 503 e o resto do sistema funciona.
+
+**Disponibilidade de locais.** `GET /api/espacos/disponiveis?dataInicio=&horaInicio=&dataFim=&horaFim=&capacidadeMinima=&ignorarSessaoId=` devolve os espaços **ATIVOS** sem sessão sobreposta. A consulta usa SQL nativo sobre a coluna `periodo` com o operador `&&`, a **mesma regra do `EXCLUDE`** do banco (intervalo semiaberto: uma sessão que termina às 19h não conflita com outra que começa às 19h). Espaço online sempre aparece, porque não tem conflito nem limite físico. A ordem é físicos e híbridos do menor para o maior (o menor que serve primeiro), depois os online. `ignorarSessaoId` serve para a tela de edição não acusar conflito da sessão com ela mesma.
+
+**Campos novos nas respostas:** `EventoResponse` (`organizadorId`, `organizadorSigla`, `organizadorNome`, `imagemUrl`), `EspacoResponse` (`imagemUrl`), `SessaoResponse` (`espacoTipo`, `espacoCapacidade`), `CatalogoEventoResponse` (`imagemUrl`, `organizadorSigla`, `organizadorNome`), `CatalogoSessaoResponse` (`eventoImagemUrl`, `espacoImagemUrl`, `organizadorNome`, `predioNome`, `campusNome`), `DashboardEventoResponse` (`imagemUrl`, `organizadorNome`) e `MinhaInscricaoResponse` (`eventoImagemUrl`, `espacoImagemUrl`). O catálogo e o dashboard carregam evento, organizador, espaço, prédio e campus numa consulta só (`join fetch`), sem N+1.
+
+**Front servido de outra pasta (desenvolvimento).** A cadeia de segurança das páginas libera qualquer arquivo estático (`permitAll`), venha ele de `classpath:/static/` ou de outra pasta configurada em `spring.web.resources.static-locations`. Quem protege os dados é a API.

@@ -111,17 +111,27 @@ curl http://localhost:8080/api/eventos
 curl -X POST http://localhost:8080/api/campi -H "Content-Type: application/json" -d '{"nome":"Campus Higienopolis","cidade":"Sao Paulo"}'
 ```
 
+### Testando o front novo localmente
+
+O front novo (em desenvolvimento, fora deste repositório) usa esta mesma API. Para servi-lo pelo próprio Spring Boot em `http://localhost:8080`, sem copiar arquivos a cada mudança, aponte a pasta dele antes do `mvn spring-boot:run`:
+
+```powershell
+$env:SPRING_WEB_RESOURCES_STATICLOCATIONS="file:C:/Dev/frontend/app/,classpath:/static/"
+```
+
+A pasta do front novo vem primeiro, então o `index.html` dele vence o antigo. O que não existir lá (como `/demo-concorrencia.html`) continua vindo de `static/`. Sem a variável, o sistema serve o front antigo, como sempre.
+
 ### Rodando os testes automatizados
 
 ```bash
 mvn test
 ```
-Roda os testes unitários (`SessaoServiceTest`, `InscricaoServiceTest`, `UsuarioServiceTest`) — não precisa de banco nem Docker, usa mocks.
+Roda os testes unitários (`SessaoServiceTest`, `InscricaoServiceTest`, `UsuarioServiceTest`, `ImagemServiceTest`, `OrganizadorServiceTest`, `EspacoDisponibilidadeTest`) — não precisa de banco nem Docker, usa mocks.
 
 ```bash
 mvn verify
 ```
-Também roda os testes de integração (`SessaoRepositoryIT` e `InscricaoConcorrenciaIT` — 10 pessoas disputando 3 vagas ao mesmo tempo), que sobem um Postgres real via Testcontainers — **precisa do Docker Desktop instalado e aberto** na sua máquina. Se não tiver Docker, pule esse comando (não é obrigatório para o dia a dia, só uma segunda camada de confiança).
+Também roda os testes de integração (`SessaoRepositoryIT`, `InscricaoConcorrenciaIT` — 10 pessoas disputando 3 vagas ao mesmo tempo — e `FrontNovoIT`, que confere a V4 e a consulta de locais livres), que sobem um Postgres real via Testcontainers — **precisa do Docker Desktop instalado e aberto** na sua máquina. Se não tiver Docker, pule esse comando (não é obrigatório para o dia a dia, só uma segunda camada de confiança).
 
 ---
 
@@ -191,6 +201,7 @@ Ver `docs/arquitetura.md`, seção "Hospedagem". Resumo:
 - `docs/configuracao-sprint3.md` — contas, JWT, e-mail (Brevo) e login Microsoft
 - `docs/plano-de-testes-sprint3.md` — roteiro de testes manuais da Sprint 3
 - `docs/plano-de-commits-sprint3.md` — commits, conserto da `main`, deploy e tag da Sprint 3
+- `docs/api-front-novo.md` — exemplos de JSON das rotas usadas pelo front novo (organizadores, imagens, locais livres)
 - `docs/guia-de-passagem.md` — como o grupo monta a própria estrutura (Supabase, Render, Brevo, Microsoft)
 - `docs/roteiro-video-sprint3.md` — roteiro do vídeo de demonstração (concorrência, sessões concomitantes e fila)
 - `/demo-concorrencia.html` (no site) — página de apoio ao vídeo: dispara inscrições simultâneas

@@ -1,4 +1,4 @@
-# Configuração da Sprint 3 — login, e-mail e Microsoft
+# Configuração da Sprint 3 — login, e-mail, Microsoft e imagens
 
 Tudo aqui é configurado por **variáveis de ambiente** (no PowerShell para rodar local, e na aba **Environment** do Render para o site no ar). Nada disso vai para o Git.
 
@@ -15,6 +15,8 @@ O sistema **sobe sem nenhuma delas** (além das do banco): o login por e-mail e 
 | `MICROSOFT_TENANT` | Quais contas Microsoft podem entrar (padrão: `common`) | Opcional |
 | `FRONTEND_URL` | Só quando o front definitivo rodar em outro endereço | Opcional |
 | `CORS_ORIGENS` | Origens liberadas para esse front separado (padrão: todas) | Opcional |
+| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | Envio de fotos de evento e espaço (Supabase Storage) | Opcional |
+| `SUPABASE_BUCKET` | Nome do bucket das fotos (padrão: `imagens`) | Opcional |
 
 ---
 
@@ -108,6 +110,38 @@ Um organizador pode entrar com a conta Microsoft dele: basta entrar uma vez pelo
 
 ---
 
+## 4A. Fotos de evento e espaço (Supabase Storage)
+
+As fotos ficam no **Storage** do mesmo projeto Supabase do banco. Sem estas variáveis, o envio de foto responde "O envio de imagens não está configurado neste servidor." e o resto funciona normalmente.
+
+### 4A.1 Criar o bucket
+
+1. No painel do Supabase, abra o projeto e vá em **Storage**.
+2. Clique em **New bucket**.
+3. **Name:** `imagens`. Ligue a opção **Public bucket**. Se aparecerem as opções de limite, use **5 MB** e os tipos `image/jpeg, image/png, image/webp`.
+4. Clique em **Create bucket**.
+
+"Público" quer dizer que qualquer pessoa com o endereço consegue **ver** a foto, o que é o esperado para capas de evento. **Enviar** e **apagar** continuam exigindo a chave do servidor.
+
+### 4A.2 Pegar a URL e a chave
+
+1. Em **Project Settings → API** (ou **Data API**), copie a **Project URL**, no formato `https://<id-do-projeto>.supabase.co`.
+2. Em **Project Settings → API Keys**, copie a chave **service_role** (aba *Legacy API keys*, começa com `eyJ`) ou uma **secret key** nova (começa com `sb_secret_`). As duas funcionam.
+
+> Essa chave ignora todas as regras de acesso do Supabase. Ela fica **só** nas variáveis do servidor: nunca no front, nunca no Git, nunca colada em conversa.
+
+### 4A.3 Configurar as variáveis
+
+| Variável | Valor |
+|---|---|
+| `SUPABASE_URL` | `https://<id-do-projeto>.supabase.co` |
+| `SUPABASE_SERVICE_ROLE_KEY` | a chave do passo 4A.2 |
+| `SUPABASE_BUCKET` | `imagens` (só precisa se usar outro nome) |
+
+Para testar: entre como organizador e envie uma foto pelo front novo. O arquivo aparece em **Storage → imagens → eventos** (ou `espacos`).
+
+---
+
 ## 5. Render
 
 Na aba **Environment** do serviço, além das três variáveis do banco, adicione pelo menos:
@@ -133,6 +167,8 @@ $env:DB_PASSWORD="sua-senha"
 # $env:EMAIL_REMETENTE="grupo@gmail.com"
 # $env:MICROSOFT_CLIENT_ID="..."
 # $env:MICROSOFT_CLIENT_SECRET="..."
+# $env:SUPABASE_URL="https://<id-do-projeto>.supabase.co"
+# $env:SUPABASE_SERVICE_ROLE_KEY="..."
 mvn spring-boot:run
 ```
 
