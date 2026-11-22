@@ -40,7 +40,7 @@ public class EventoController {
     public EventoResponse criar(@RequestBody @Valid EventoRequest request) {
         Evento evento = new Evento(request.titulo(), request.dataInicio(), request.dataFim());
         evento.setDescricao(request.descricao());
-        Evento salvo = eventoService.criar(evento);
+        Evento salvo = eventoService.criar(evento, request.organizadorId(), request.imagemUrl());
         return EventoResponse.de(salvo, eventoService.calcularStatusExibicao(salvo, LocalDate.now()));
     }
 
@@ -48,7 +48,8 @@ public class EventoController {
     public EventoResponse atualizar(@PathVariable Long id, @RequestBody @Valid EventoRequest request) {
         Evento dados = new Evento(request.titulo(), request.dataInicio(), request.dataFim());
         dados.setDescricao(request.descricao());
-        Evento atualizado = eventoService.atualizar(id, dados);
+        Evento atualizado = eventoService.atualizar(id, dados, request.organizadorId(),
+                request.imagemUrl(), request.removerImagem());
         return EventoResponse.de(atualizado, eventoService.calcularStatusExibicao(atualizado, LocalDate.now()));
     }
 

@@ -3,13 +3,20 @@ package br.edu.mackenzie.auditoriointeligente.controller;
 import br.edu.mackenzie.auditoriointeligente.service.exception.AcessoNegadoException;
 import br.edu.mackenzie.auditoriointeligente.service.exception.ConflitoDeHorarioException;
 import br.edu.mackenzie.auditoriointeligente.service.exception.CredenciaisInvalidasException;
+import br.edu.mackenzie.auditoriointeligente.service.exception.FalhaExternaException;
 import br.edu.mackenzie.auditoriointeligente.service.exception.RecursoNaoEncontradoException;
 import br.edu.mackenzie.auditoriointeligente.service.exception.RegraDeNegocioException;
+import br.edu.mackenzie.auditoriointeligente.service.exception.ServicoIndisponivelException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.MultipartException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
@@ -70,6 +77,39 @@ public class ApiExceptionHandler {
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<Map<String, Object>> tratarCorpoInvalido(HttpMessageNotReadableException ex) {
         return responder(HttpStatus.BAD_REQUEST, "Dados enviados em formato inválido.");
+    }
+
+    /** Recurso opcional não configurado neste servidor (ex.: envio de imagens sem Supabase Storage). */
+    @ExceptionHandler(ServicoIndisponivelException.class)
+    public ResponseEntity<Map<String, Object>> tratarIndisponivel(ServicoIndisponivelException ex) {
+        return responder(HttpStatus.SERVICE_UNAVAILABLE, ex.getMessage());
+    }
+
+    /** Serviço externo (ex.: Supabase Storage) recusou ou não respondeu. */
+    @ExceptionHandler(FalhaExternaException.class)
+    public ResponseEntity<Map<String, Object>> tratarFalhaExterna(FalhaExternaException ex) {
+        return responder(HttpStatus.BAD_GATEWAY, ex.getMessage());
+    }
+
+    /** Arquivo acima do limite de spring.servlet.multipart (barrado antes de chegar ao controller). */
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ResponseEntity<Map<String, Object>> tratarArquivoGrande(MaxUploadSizeExceededException ex) {
+        return responder(HttpStatus.BAD_REQUEST, "Envie uma imagem JPG, PNG ou WebP de até 5 MB.");
+    }
+
+    @ExceptionHandler({MultipartException.class, MissingServletRequestPartException.class})
+    public ResponseEntity<Map<String, Object>> tratarEnvioInvalido(Exception ex) {
+        return responder(HttpStatus.BAD_REQUEST,
+                "Envie o arquivo como multipart/form-data, no campo \"arquivo\".");
+    }
+
+    /** Parâmetro de URL faltando ou com formato errado (ex.: data "24/11/2026" em vez de "2026-11-24"). */
+    @ExceptionHandler({MissingServletRequestParameterException.class, MethodArgumentTypeMismatchException.class})
+    public ResponseEntity<Map<String, Object>> tratarParametroInvalido(Exception ex) {
+        String nome = ex instanceof MissingServletRequestParameterException faltando
+                ? faltando.getParameterName()
+                : ((MethodArgumentTypeMismatchException) ex).getName();
+        return responder(HttpStatus.BAD_REQUEST, "Parâmetro \"" + nome + "\" ausente ou em formato inválido.");
     }
 
     @ExceptionHandler(RecursoNaoEncontradoException.class)

@@ -17,6 +17,11 @@
 #   APP_URL                endereço público do sistema, usado nos links dos e-mails
 #   FRONTEND_URL           para onde voltar depois do login Microsoft (vazio = este mesmo servidor)
 #   CORS_ORIGENS           origens liberadas para um front separado (default: *)
+#
+# Front novo (todas opcionais — sem elas, o envio de imagens responde 503 e o resto funciona):
+#   SUPABASE_URL               https://<id-do-projeto>.supabase.co
+#   SUPABASE_SERVICE_ROLE_KEY  chave service_role (só no servidor; nunca no front nem no Git)
+#   SUPABASE_BUCKET            bucket público das imagens (default: imagens)
 
 server:
   port: ${PORT:8080}
@@ -50,6 +55,13 @@ spring:
       hibernate:
         format_sql: true
 
+  # Fotos de evento/espaço: até 5 MB por arquivo (a conferência fina fica no ImagemService).
+  # O pedido inteiro pode passar um pouco disso por causa do campo "pasta" e das bordas do multipart.
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+
   flyway:
     enabled: true
     baseline-on-migrate: true
@@ -70,6 +82,10 @@ app:
     remetente: ${EMAIL_REMETENTE:}
     remetente-nome: ${EMAIL_REMETENTE_NOME:Auditório Inteligente}
     url-sistema: ${APP_URL:http://localhost:8080}
+  storage:
+    supabase-url: ${SUPABASE_URL:}
+    service-role-key: ${SUPABASE_SERVICE_ROLE_KEY:}
+    bucket: ${SUPABASE_BUCKET:imagens}
 
 logging:
   level:

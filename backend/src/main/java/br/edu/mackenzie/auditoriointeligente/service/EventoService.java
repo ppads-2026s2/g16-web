@@ -7,6 +7,7 @@ import br.edu.mackenzie.auditoriointeligente.repository.EventoRepository;
 import br.edu.mackenzie.auditoriointeligente.repository.SessaoRepository;
 import br.edu.mackenzie.auditoriointeligente.service.exception.RecursoNaoEncontradoException;
 import br.edu.mackenzie.auditoriointeligente.service.exception.RegraDeNegocioException;
+import br.edu.mackenzie.auditoriointeligente.service.imagem.ImagemService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,12 +22,17 @@ public class EventoService {
     private final EventoRepository eventoRepository;
     private final SessaoRepository sessaoRepository;
     private final InscricaoService inscricaoService;
+    private final OrganizadorService organizadorService;
+    private final ImagemService imagemService;
 
     public EventoService(EventoRepository eventoRepository, SessaoRepository sessaoRepository,
-                         InscricaoService inscricaoService) {
+                         InscricaoService inscricaoService, OrganizadorService organizadorService,
+                         ImagemService imagemService) {
         this.eventoRepository = eventoRepository;
         this.sessaoRepository = sessaoRepository;
         this.inscricaoService = inscricaoService;
+        this.organizadorService = organizadorService;
+        this.imagemService = imagemService;
     }
 
     public List<Evento> listarTodos() {
@@ -38,19 +44,33 @@ public class EventoService {
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Evento não encontrado: " + id));
     }
 
-    public Evento criar(Evento evento) {
+    /** Cria o evento. organizadorId e imagemUrl são opcionais (ver EventoRequest). */
+    public Evento criar(Evento evento, Long organizadorId, String imagemUrl) {
         validarPeriodo(evento);
+        evento.setOrganizador(organizadorService.resolver(organizadorId, null));
+        evento.setImagemUrl(imagemService.decidirImagem(null, imagemUrl, false));
         return eventoRepository.save(evento);
     }
 
-    public Evento atualizar(Long id, Evento dadosAtualizados) {
+    /**
+     * Atualiza o evento. organizadorId nulo deixa o evento sem organizador; imagemUrl e
+     * removerImagem nulos mantêm a foto atual (o front antigo não envia esses campos).
+     */
+    public Evento atualizar(Long id, Evento dadosAtualizados, Long organizadorId,
+                            String imagemUrl, Boolean removerImagem) {
         Evento existente = buscarPorId(id);
         validarPeriodo(dadosAtualizados);
         existente.setTitulo(dadosAtualizados.getTitulo());
         existente.setDescricao(dadosAtualizados.getDescricao());
         existente.setDataInicio(dadosAtualizados.getDataInicio());
         existente.setDataFim(dadosAtualizados.getDataFim());
-        return eventoRepository.save(existente);
+        existente.setOrganizador(organizadorService.resolver(organizadorId, existente.getOrganizador()));
+
+        String imagemAntiga = existente.getImagemUrl();
+        existente.setImagemUrl(imagemService.decidirImagem(imagemAntiga, imagemUrl, removerImagem));
+        Evento salvo = eventoRepository.save(existente);
+        imagemService.apagarSeSubstituida(imagemAntiga, salvo.getImagemUrl());
+        return salvo;
     }
 
     /**
@@ -77,6 +97,7 @@ public class EventoService {
             inscricaoService.cancelarTodasDoEvento(evento, motivoCancelamento);
         } else {
             eventoRepository.delete(evento);
+            imagemService.apagarSeSubstituida(evento.getImagemUrl(), null);
         }
     }
 

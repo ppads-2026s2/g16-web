@@ -10,6 +10,7 @@ import java.time.LocalTime;
 /**
  * Uma sessão no catálogo, com a ocupação atual e a situação de QUEM ESTÁ VENDO
  * (minhaSituacao = null quando a pessoa ainda não se inscreveu).
+ * predioNome e campusNome são nulos para espaço online.
  */
 public record CatalogoSessaoResponse(
         Long sessaoId,
@@ -31,6 +32,11 @@ public record CatalogoSessaoResponse(
         boolean lotada,
         Long minhaInscricaoId,
         StatusInscricao minhaSituacao,
-        Integer minhaPosicaoFila
+        Integer minhaPosicaoFila,
+        String eventoImagemUrl,
+        String espacoImagemUrl,
+        String organizadorNome,
+        String predioNome,
+        String campusNome
 ) {
 }

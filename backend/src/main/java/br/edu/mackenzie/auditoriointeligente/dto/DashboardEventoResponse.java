@@ -17,6 +17,8 @@ public record DashboardEventoResponse(
         long emEspera,
         long canceladas,
         int ocupacaoPercentual,
-        List<DashboardSessaoResponse> sessoes
+        List<DashboardSessaoResponse> sessoes,
+        String imagemUrl,
+        String organizadorNome
 ) {
 }

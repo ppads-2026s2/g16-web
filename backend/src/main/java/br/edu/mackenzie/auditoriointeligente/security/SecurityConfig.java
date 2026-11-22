@@ -28,16 +28,18 @@ import java.util.List;
  *   <li><b>/api/**</b> — a API. Sem sessão no servidor: cada requisição traz o token JWT no
  *       cabeçalho {@code Authorization: Bearer ...}. É aqui que ficam as permissões por papel.</li>
  *   <li><b>todo o resto</b> — as telas estáticas (index.html, css, js) e o vai-e-volta do login
- *       Microsoft. As telas em si são públicas: quem protege os dados é a API.</li>
+ *       Microsoft. As telas em si são públicas: quem protege os dados é a API. Vale para qualquer
+ *       pasta de arquivos estáticos (inclusive uma configurada por spring.web.resources.static-locations).</li>
  * </ol>
  *
  * <p>Permissões da API (resumo — detalhes em docs/arquitetura.md):
  * <ul>
  *   <li>Público: cadastro, login e "o login Microsoft está ligado?".</li>
- *   <li>ORGANIZADOR: cadastros (campi, prédios, espaços, eventos, sessões), gestão das inscrições
- *       e dashboard, usuários/papéis.</li>
+ *   <li>ORGANIZADOR: cadastros (campi, prédios, espaços, eventos, sessões), envio de imagens,
+ *       disponibilidade de locais, gestão das inscrições e dashboard, usuários/papéis.</li>
  *   <li>ASSISTENTE (e organizador): registro de extras na porta do evento.</li>
- *   <li>Qualquer pessoa logada: catálogo, inscrever/cancelar, "Minhas inscrições", notificações.</li>
+ *   <li>Qualquer pessoa logada: catálogo, organizadores, inscrever/cancelar, "Minhas inscrições",
+ *       notificações.</li>
  * </ul>
  */
 @Configuration
@@ -60,7 +62,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/auth/login", "/api/auth/cadastro", "/api/auth/microsoft").permitAll()
                         .requestMatchers(
                                 "/api/campi/**", "/api/predios/**", "/api/espacos/**",
-                                "/api/eventos/**", "/api/sessoes/**",
+                                "/api/eventos/**", "/api/sessoes/**", "/api/imagens/**",
                                 "/api/gestao/**", "/api/usuarios/**").hasRole("ORGANIZADOR")
                         .requestMatchers("/api/assistente/**").hasAnyRole("ASSISTENTE", "ORGANIZADOR")
                         .anyRequest().authenticated())

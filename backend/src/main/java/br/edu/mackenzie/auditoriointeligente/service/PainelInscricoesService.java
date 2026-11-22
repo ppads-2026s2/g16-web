@@ -79,7 +79,9 @@ public class PainelInscricoesService {
                             evento.getId(),
                             evento.getTitulo(),
                             evento.isCancelado(),
-                            evento.getMotivoCancelamento());
+                            evento.getMotivoCancelamento(),
+                            evento.getImagemUrl(),
+                            sessao.getEspaco() != null ? sessao.getEspaco().getImagemUrl() : null);
                 })
                 .toList();
     }
@@ -92,7 +94,7 @@ public class PainelInscricoesService {
     @Transactional(readOnly = true)
     public List<DashboardEventoResponse> dashboard() {
         LocalDateTime agora = LocalDateTime.now(clock);
-        List<Sessao> todasSessoes = sessaoRepository.findAll();
+        List<Sessao> todasSessoes = sessaoRepository.findAllComDetalhes();
         Map<Long, OcupacaoSessao> ocupacao = inscricaoService.ocupacaoPorSessao(
                 todasSessoes.stream().map(Sessao::getId).toList());
         Map<Long, List<Sessao>> sessoesPorEvento = todasSessoes.stream()
@@ -127,7 +129,9 @@ public class PainelInscricoesService {
             resultado.add(new DashboardEventoResponse(
                     evento.getId(), evento.getTitulo(), evento.getDataInicio(), evento.getDataFim(),
                     eventoService.calcularStatusExibicao(evento, agora.toLocalDate()),
-                    sessoes.size(), vagas, confirmadas, extras, emEspera, canceladas, ocupacaoPercentual, linhas));
+                    sessoes.size(), vagas, confirmadas, extras, emEspera, canceladas, ocupacaoPercentual, linhas,
+                    evento.getImagemUrl(),
+                    evento.getOrganizador() != null ? evento.getOrganizador().getNome() : null));
         }
         resultado.sort(Comparator.comparing(DashboardEventoResponse::dataInicio).reversed());
         return resultado;

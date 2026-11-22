@@ -1,6 +1,8 @@
 package br.edu.mackenzie.auditoriointeligente.dto;
 
+import br.edu.mackenzie.auditoriointeligente.model.Espaco;
 import br.edu.mackenzie.auditoriointeligente.model.Sessao;
+import br.edu.mackenzie.auditoriointeligente.model.TipoEspaco;
 import br.edu.mackenzie.auditoriointeligente.model.TipoSessao;
 
 import java.time.LocalDate;
@@ -20,9 +22,12 @@ public record SessaoResponse(
         String espacoNome,
         String nomePalestrante,
         String nomeMonitor,
-        Integer vagas
+        Integer vagas,
+        TipoEspaco espacoTipo,
+        Integer espacoCapacidade
 ) {
     public static SessaoResponse de(Sessao sessao) {
+        Espaco espaco = sessao.getEspaco();
         return new SessaoResponse(
                 sessao.getId(),
                 sessao.getEvento().getId(),
@@ -37,7 +42,9 @@ public record SessaoResponse(
                 sessao.getEspaco() != null ? sessao.getEspaco().getNome() : null,
                 sessao.getNomePalestrante(),
                 sessao.getNomeMonitor(),
-                sessao.getVagas()
+                sessao.getVagas(),
+                espaco != null ? espaco.getTipo() : null,
+                espaco != null ? espaco.getCapacidade() : null
         );
     }
 }

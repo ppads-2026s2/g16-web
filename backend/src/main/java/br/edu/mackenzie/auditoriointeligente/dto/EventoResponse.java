@@ -1,6 +1,7 @@
 package br.edu.mackenzie.auditoriointeligente.dto;
 
 import br.edu.mackenzie.auditoriointeligente.model.Evento;
+import br.edu.mackenzie.auditoriointeligente.model.Organizador;
 import br.edu.mackenzie.auditoriointeligente.model.StatusEvento;
 
 import java.time.Instant;
@@ -15,9 +16,14 @@ public record EventoResponse(
         StatusEvento status,
         String statusExibicao,
         String motivoCancelamento,
-        Instant canceladoEm
+        Instant canceladoEm,
+        Long organizadorId,
+        String organizadorSigla,
+        String organizadorNome,
+        String imagemUrl
 ) {
     public static EventoResponse de(Evento evento, String statusExibicao) {
+        Organizador organizador = evento.getOrganizador();
         return new EventoResponse(
                 evento.getId(),
                 evento.getTitulo(),
@@ -27,7 +33,11 @@ public record EventoResponse(
                 evento.getStatus(),
                 statusExibicao,
                 evento.getMotivoCancelamento(),
-                evento.getCanceladoEm()
+                evento.getCanceladoEm(),
+                organizador != null ? organizador.getId() : null,
+                organizador != null ? organizador.getSigla() : null,
+                organizador != null ? organizador.getNome() : null,
+                evento.getImagemUrl()
         );
     }
 }

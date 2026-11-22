@@ -18,7 +18,8 @@ public record EspacoResponse(
         String linkOnline,
         StatusEspaco status,
         String statusExibicao,
-        String observacao
+        String observacao,
+        String imagemUrl
 ) {
     public static EspacoResponse de(Espaco espaco, String statusExibicao) {
         return new EspacoResponse(
@@ -33,7 +34,8 @@ public record EspacoResponse(
                 espaco.getLinkOnline(),
                 espaco.getStatus(),
                 statusExibicao,
-                espaco.getObservacao()
+                espaco.getObservacao(),
+                espaco.getImagemUrl()
         );
     }
 }

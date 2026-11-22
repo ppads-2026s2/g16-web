@@ -8,6 +8,9 @@ public record CatalogoEventoResponse(
         String descricao,
         LocalDate dataInicio,
         LocalDate dataFim,
-        long sessoesDisponiveis
+        long sessoesDisponiveis,
+        String imagemUrl,
+        String organizadorSigla,
+        String organizadorNome
 ) {
 }

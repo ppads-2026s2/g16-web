@@ -59,6 +59,10 @@ public class Espaco {
 
     private String observacao;
 
+    /** Endereço público da foto do espaço no Supabase Storage. Opcional. */
+    @Column(name = "imagem_url", length = 500)
+    private String imagemUrl;
+
     protected Espaco() {
     }
 
@@ -141,6 +145,14 @@ public class Espaco {
 
     public void setObservacao(String observacao) {
         this.observacao = observacao;
+    }
+
+    public String getImagemUrl() {
+        return imagemUrl;
+    }
+
+    public void setImagemUrl(String imagemUrl) {
+        this.imagemUrl = imagemUrl;
     }
 
     /** Checagem de negócio usada pela SessaoService para saber se este espaço entra na regra de conflito. */

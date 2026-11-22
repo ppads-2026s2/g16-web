@@ -13,6 +13,8 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
 @Entity
@@ -45,6 +47,15 @@ public class Evento {
 
     @Column(name = "cancelado_em")
     private Instant canceladoEm;
+
+    /** Quem organiza (FCI, IAM...). Opcional: eventos anteriores à V4 ficam sem. */
+    @ManyToOne
+    @JoinColumn(name = "organizador_id")
+    private Organizador organizador;
+
+    /** Endereço público da foto de capa no Supabase Storage. Opcional. */
+    @Column(name = "imagem_url", length = 500)
+    private String imagemUrl;
 
     protected Evento() {
     }
@@ -101,6 +112,22 @@ public class Evento {
 
     public Instant getCanceladoEm() {
         return canceladoEm;
+    }
+
+    public Organizador getOrganizador() {
+        return organizador;
+    }
+
+    public void setOrganizador(Organizador organizador) {
+        this.organizador = organizador;
+    }
+
+    public String getImagemUrl() {
+        return imagemUrl;
+    }
+
+    public void setImagemUrl(String imagemUrl) {
+        this.imagemUrl = imagemUrl;
     }
 
     /**

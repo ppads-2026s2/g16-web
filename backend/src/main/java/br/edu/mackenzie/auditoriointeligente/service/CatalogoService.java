@@ -2,8 +2,11 @@ package br.edu.mackenzie.auditoriointeligente.service;
 
 import br.edu.mackenzie.auditoriointeligente.dto.CatalogoEventoResponse;
 import br.edu.mackenzie.auditoriointeligente.dto.CatalogoSessaoResponse;
+import br.edu.mackenzie.auditoriointeligente.model.Espaco;
 import br.edu.mackenzie.auditoriointeligente.model.Evento;
 import br.edu.mackenzie.auditoriointeligente.model.Inscricao;
+import br.edu.mackenzie.auditoriointeligente.model.Organizador;
+import br.edu.mackenzie.auditoriointeligente.model.Predio;
 import br.edu.mackenzie.auditoriointeligente.model.Sessao;
 import br.edu.mackenzie.auditoriointeligente.model.StatusEvento;
 import br.edu.mackenzie.auditoriointeligente.model.TipoEspaco;
@@ -96,6 +99,8 @@ public class CatalogoService {
                 continue;
             }
             Inscricao minha = minhas.get(sessao.getId());
+            Espaco espaco = sessao.getEspaco();
+            Predio predio = espaco != null ? espaco.getPredio() : null;
             resultado.add(new CatalogoSessaoResponse(
                     sessao.getId(),
                     sessao.getEvento().getId(),
@@ -116,7 +121,12 @@ public class CatalogoService {
                     ocup.lotada(sessao.getVagas()),
                     minha != null ? minha.getId() : null,
                     minha != null ? minha.getStatus() : null,
-                    minha != null ? inscricaoService.posicaoNaFila(minha) : null));
+                    minha != null ? inscricaoService.posicaoNaFila(minha) : null,
+                    sessao.getEvento().getImagemUrl(),
+                    espaco != null ? espaco.getImagemUrl() : null,
+                    sessao.getEvento().getOrganizador() != null ? sessao.getEvento().getOrganizador().getNome() : null,
+                    predio != null ? predio.getNome() : null,
+                    predio != null && predio.getCampus() != null ? predio.getCampus().getNome() : null));
         }
         return resultado;
     }
@@ -130,8 +140,12 @@ public class CatalogoService {
         return sessoesPorEvento.values().stream()
                 .map(sessoesDoEvento -> {
                     Evento evento = sessoesDoEvento.get(0).getEvento();
+                    Organizador organizador = evento.getOrganizador();
                     return new CatalogoEventoResponse(evento.getId(), evento.getTitulo(), evento.getDescricao(),
-                            evento.getDataInicio(), evento.getDataFim(), sessoesDoEvento.size());
+                            evento.getDataInicio(), evento.getDataFim(), sessoesDoEvento.size(),
+                            evento.getImagemUrl(),
+                            organizador != null ? organizador.getSigla() : null,
+                            organizador != null ? organizador.getNome() : null);
                 })
                 .sorted(Comparator.comparing(CatalogoEventoResponse::dataInicio))
                 .toList();

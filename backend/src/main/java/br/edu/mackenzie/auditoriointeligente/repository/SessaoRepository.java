@@ -34,6 +34,20 @@ public interface SessaoRepository extends JpaRepository<Sessao, Long> {
     List<Sessao> findByEventoId(Long eventoId);
 
     /**
+     * Espaços que já têm sessão com período sobreposto a [inicio, fim) — a mesma regra do
+     * EXCLUDE do banco (coluna periodo, intervalo semiaberto: sessões encostadas não conflitam).
+     * Usado na consulta de disponibilidade. ignorarSessaoId: a sessão que está sendo editada
+     * (passe -1 para não ignorar nenhuma).
+     */
+    @Query(value = "select distinct s.espaco_id from sessao s "
+            + "where s.espaco_id is not null "
+            + "and s.periodo && tsrange(cast(:inicio as timestamp), cast(:fim as timestamp), '[)') "
+            + "and s.id <> :ignorarSessaoId", nativeQuery = true)
+    List<Long> findEspacosOcupados(@Param("inicio") java.time.LocalDateTime inicio,
+                                   @Param("fim") java.time.LocalDateTime fim,
+                                   @Param("ignorarSessaoId") long ignorarSessaoId);
+
+    /**
      * Carrega a sessão travando a linha no banco (SELECT ... FOR UPDATE) até o fim da transação.
      * Toda operação que mexe na ocupação (inscrever, cancelar, promover a fila, registrar extra,
      * alterar vagas) passa por aqui primeiro: assim duas pessoas nunca disputam a "última vaga"
@@ -44,10 +58,17 @@ public interface SessaoRepository extends JpaRepository<Sessao, Long> {
     Optional<Sessao> findComBloqueioById(@Param("id") Long id);
 
     /** Sessões que ainda não terminaram, de eventos não cancelados — base do catálogo. */
-    @Query("select s from Sessao s where s.evento.status <> :cancelado and s.dataFim >= :hoje "
+    @Query("select s from Sessao s join fetch s.evento e left join fetch e.organizador "
+            + "left join fetch s.espaco esp left join fetch esp.predio p left join fetch p.campus "
+            + "where e.status <> :cancelado and s.dataFim >= :hoje "
             + "order by s.dataInicio, s.horaInicio")
     List<Sessao> findNaoEncerradasDeEventosAtivos(@Param("hoje") LocalDate hoje,
                                                   @Param("cancelado") StatusEvento cancelado);
+
+    /** Todas as sessões já com evento, organizador, espaço, prédio e campus (dashboard, sem N+1). */
+    @Query("select s from Sessao s join fetch s.evento e left join fetch e.organizador "
+            + "left join fetch s.espaco esp left join fetch esp.predio p left join fetch p.campus")
+    List<Sessao> findAllComDetalhes();
 
     /** Sessões que acontecem (total ou parcialmente) no dia informado — tela do assistente. */
     @Query("select s from Sessao s where s.evento.status <> :cancelado "
