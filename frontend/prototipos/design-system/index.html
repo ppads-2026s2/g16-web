@@ -1,0 +1,271 @@
+<title>Design System Auditório Inteligente</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="components.css">
+<style>
+/* Layout: documentação usando o próprio sistema — menu lateral com as seções, cada seção = título + exemplos vivos + classes. */
+.pagina { padding-left: max(24px, env(safe-area-inset-left, 0px)); padding-right: max(24px, env(safe-area-inset-right, 0px)); gap: 56px; }
+.menu-lateral { padding-left: env(safe-area-inset-left, 0px); overflow-y: auto; }
+.doc-sec { display: grid; gap: 18px; scroll-margin-top: 24px; }
+.doc-sec > header { display: grid; gap: 6px; }
+.doc-sec > header h2 { font-size: var(--titulo-md); }
+.doc-sec > header p { color: var(--cor-texto-2); max-width: var(--largura-texto); }
+.amostra { background: var(--cor-superficie); border: 1px solid var(--cor-borda); border-radius: var(--raio-lg); padding: var(--esp-5); display: flex; flex-wrap: wrap; gap: var(--esp-3); align-items: center; }
+.amostra.coluna { display: grid; }
+.classes { font: var(--peso-medio) var(--texto-xs) var(--fonte-dados); color: var(--cor-texto-2); }
+.classes code { background: var(--cor-fundo); border: 1px solid var(--cor-borda); border-radius: var(--raio-sm); padding: 1px 5px; color: var(--cor-texto); }
+.paleta { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--esp-3); }
+.cor { border: 1px solid var(--cor-borda); border-radius: var(--raio-lg); overflow: hidden; background: var(--cor-superficie); }
+.cor i { display: block; height: 64px; }
+.cor div { padding: 10px var(--esp-3); display: grid; gap: 2px; font-size: var(--texto-xs); color: var(--cor-texto-2); }
+.cor b { font-size: var(--texto-sm); font-weight: var(--peso-medio); color: var(--cor-texto); }
+.escala { display: grid; gap: 0; background: var(--cor-superficie); border: 1px solid var(--cor-borda); border-radius: var(--raio-lg); overflow: hidden; }
+.escala > div { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: var(--esp-4); align-items: baseline; padding: 14px var(--esp-5); border-bottom: 1px solid var(--cor-borda-suave); }
+.escala > div:last-child { border-bottom: 0; }
+.escala > div > :last-child { min-width: 0; overflow-wrap: anywhere; }
+.espacos { display: flex; flex-wrap: wrap; gap: var(--esp-4); align-items: flex-end; }
+.espacos div { display: grid; gap: 6px; justify-items: center; font: var(--peso-medio) 11px var(--fonte-dados); color: var(--cor-texto-2); }
+.espacos i { display: block; background: var(--cor-realce-2); border: 1px solid var(--cor-marca); }
+.dupla { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--esp-4); align-items: start; }
+.toast-demo { position: static; max-width: none; }
+.capas-demo { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: var(--esp-3); }
+.capas-demo figure { margin: 0; display: grid; gap: 6px; font-size: var(--texto-xs); color: var(--cor-texto-2); }
+.capas-demo .capa { border-radius: var(--raio-md); }
+.hero-doc { display: grid; gap: var(--esp-3); padding-bottom: var(--esp-6); border-bottom: 1px solid var(--cor-borda); }
+.hero-doc h1 { font-size: clamp(2rem, 4vw, 2.6rem); }
+.hero-doc p { font-size: var(--texto-lg); color: var(--cor-texto-2); max-width: var(--largura-texto); }
+.arquivos { display: flex; flex-wrap: wrap; gap: var(--esp-2); }
+@media (max-width: 860px) { .escala > div { grid-template-columns: 1fr; gap: 4px; } }
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="mark" viewBox="0 0 48 48"><rect width="48" height="48" rx="10" fill="#CC141D"/><circle cx="24" cy="15" r="3.6" fill="#fff"/><path d="M13 23.5a14.5 14.5 0 0 0 22 0" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/><path d="M9.5 29.5a19.5 19.5 0 0 0 29 0" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" opacity=".8"/><path d="M6.5 35.5a24 24 0 0 0 35 0" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" opacity=".6"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 20 20"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 20 20"><path d="M4 16l1-4 8-8 3 3-8 8zM11.5 5.5l3 3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 6h12M8 6V4h4v2M6 6l1 10h6l1-10"/></g></symbol>
+  <symbol id="i-cal" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="3" y="4.5" width="14" height="12" rx="2"/><path d="M3 8.5h14M7 3v3M13 3v3"/></g></symbol>
+  <symbol id="i-pin" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.7"><path d="M10 17.5s5.5-5 5.5-9.5a5.5 5.5 0 0 0-11 0c0 4.5 5.5 9.5 5.5 9.5z" stroke-linejoin="round"/><circle cx="10" cy="8" r="2"/></g></symbol>
+  <symbol id="i-user" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="10" cy="7" r="3.2"/><path d="M4 17a6 6 0 0 1 12 0"/></g></symbol>
+  <symbol id="i-users" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="8" cy="7" r="3"/><path d="M2.5 16.5a5.5 5.5 0 0 1 11 0"/><path d="M13 4.3a3 3 0 0 1 0 5.4M15 12a5.5 5.5 0 0 1 2.5 4.5"/></g></symbol>
+  <symbol id="i-hour" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M6 3h8M6 17h8M7 3c0 4 6 4 6 7s-6 3-6 7M13 3c0 4-6 4-6 7s6 3 6 7"/></g></symbol>
+  <symbol id="i-search" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="9" r="5.5"/><path d="M13.2 13.2L17 17"/></g></symbol>
+  <symbol id="i-img" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="2.5" y="4" width="15" height="12" rx="2"/><circle cx="7" cy="8.5" r="1.5"/><path d="M3 14l4.5-4 3.5 3 2.5-2 4 3.5"/></g></symbol>
+  <symbol id="i-dot" viewBox="0 0 20 20"><circle cx="10" cy="10" r="3" fill="currentColor"/></symbol>
+</defs></svg>
+
+<div class="app-shell">
+  <aside class="menu-lateral">
+    <div class="menu-lateral-topo"><svg width="34" height="34" aria-hidden="true"><use href="#mark"/></svg><div><strong>Design system</strong><span class="texto-ajuda">Auditório Inteligente · v0.1</span></div></div>
+    <nav class="menu-grupo" id="indice" aria-label="Seções"></nav>
+  </aside>
+
+  <main class="pagina">
+    <header class="hero-doc">
+      <span class="rotulo rotulo-marca">Design system · v0.1</span>
+      <h1>Auditório Inteligente</h1>
+      <p>Tudo o que o front-end precisa para ficar consistente: tokens, componentes e capas. Esta página usa os próprios arquivos do sistema, então o que você vê aqui é exatamente o que entra no projeto.</p>
+      <div class="arquivos"><span class="tag">tokens.css</span><span class="tag">components.css</span><span class="tag">capas.js</span><span class="tag">DESIGN.md</span></div>
+    </header>
+
+    <section class="doc-sec" id="cores" data-titulo="Cores">
+      <header><span class="rotulo">Fundamentos</span><h2>Cores</h2><p>Vermelho para a marca e a ação principal; o resto da tela é neutro. Os neutros puxam levemente para o vermelho, como os cinzas do Portal do Aluno.</p></header>
+      <div class="paleta" id="paleta-marca"></div>
+      <div class="paleta" id="paleta-neutros"></div>
+      <div class="paleta" id="paleta-estados"></div>
+    </section>
+
+    <section class="doc-sec" id="tipografia" data-titulo="Tipografia">
+      <header><span class="rotulo">Fundamentos</span><h2>Tipografia</h2><p>Serifa nos títulos para o peso acadêmico, Roboto na interface por continuidade com o portal do Mackenzie e mono para dados.</p></header>
+      <div class="escala">
+        <div><span class="classes">--titulo-xl · 40</span><span style="font:700 var(--titulo-xl)/1.1 var(--fonte-titulo)">Semana da FCI 2026</span></div>
+        <div><span class="classes">--titulo-lg · 32 · h1</span><h1>Gestão de eventos</h1></div>
+        <div><span class="classes">--titulo-md · 24</span><span style="font:600 var(--titulo-md)/1.2 var(--fonte-titulo)">Próximos eventos</span></div>
+        <div><span class="classes">--titulo-sm · 18 · h2/h3</span><h3>Auditório Ruy Barbosa</h3></div>
+        <div><span class="classes">.rotulo · 12</span><span class="rotulo">Palestra · Presencial</span></div>
+        <div><span class="classes">--texto-lg · 16</span><span style="font-size:var(--texto-lg)">Uma conversa sobre como a IA está mudando a pesquisa na graduação.</span></div>
+        <div><span class="classes">--texto-md · 14 (padrão)</span><span>Inscrever-me · Entrar na fila · Cancelar inscrição</span></div>
+        <div><span class="classes">.dado · mono</span><span class="dado">24/11 · 19:00–21:00 · 142/150 · TIA 32145678</span></div>
+      </div>
+    </section>
+
+    <section class="doc-sec" id="espaco" data-titulo="Espaço e forma">
+      <header><span class="rotulo">Fundamentos</span><h2>Espaço e forma</h2><p>Base de 4px. Raio 6 para o que se clica, 10 para o que agrupa, pílula para status.</p></header>
+      <div class="amostra"><div class="espacos" id="espacos"></div></div>
+      <div class="amostra">
+        <span class="tag">raio 4 · tag</span>
+        <button class="btn btn-secondary" type="button">raio 6 · botão</button>
+        <span class="painel painel-corpo" style="box-shadow:var(--sombra-1)">raio 10 · card + sombra 1</span>
+        <span class="badge badge-neutral">pílula · status</span>
+      </div>
+    </section>
+
+    <section class="doc-sec" id="botoes" data-titulo="Botões">
+      <header><span class="rotulo">Componentes</span><h2>Botões</h2><p>Um único botão principal por área. O secundário fica ao lado para ações de apoio.</p></header>
+      <div class="amostra">
+        <button class="btn btn-primary" type="button"><svg width="16" height="16"><use href="#i-plus"/></svg>Novo evento</button>
+        <button class="btn btn-secondary" type="button">Salvar rascunho</button>
+        <button class="btn btn-outline" type="button">Entrar na fila</button>
+        <button class="btn btn-ghost" type="button">Cancelar</button>
+        <button class="btn btn-link" type="button">Ver todos ›</button>
+        <button class="btn btn-primary btn-sm" type="button">Pequeno</button>
+        <button class="btn btn-primary" type="button" aria-busy="true" id="btn-carregando">Salvando</button>
+        <button class="btn btn-primary" type="button" disabled>Desabilitado</button>
+        <button class="btn-icon" type="button" aria-label="Editar"><svg width="18" height="18"><use href="#i-edit"/></svg></button>
+        <button class="btn-icon danger" type="button" aria-label="Excluir"><svg width="18" height="18"><use href="#i-trash"/></svg></button>
+      </div>
+      <p class="classes"><code>.btn</code> + <code>.btn-primary</code> <code>.btn-secondary</code> <code>.btn-outline</code> <code>.btn-ghost</code> <code>.btn-link</code> · <code>.btn-sm</code> <code>.btn-block</code> · <code>aria-busy="true"</code> · <code>.btn-icon</code> <code>.danger</code></p>
+    </section>
+
+    <section class="doc-sec" id="status" data-titulo="Status">
+      <header><span class="rotulo">Componentes</span><h2>Status</h2><p>Cancelar não é erro: cancelada e encerrado ficam em cinza. O vermelho sólido só convida a agir.</p></header>
+      <div class="amostra">
+        <span class="badge badge-success">Confirmada</span>
+        <span class="badge badge-warning">Fila · 3º lugar</span>
+        <span class="badge badge-warning">Lotado</span>
+        <span class="badge badge-info">Acontecendo agora</span>
+        <span class="badge badge-neutral">Cancelada</span>
+        <span class="badge badge-neutral">Encerrado</span>
+        <span class="badge badge-brand">Inscrições abertas</span>
+        <span class="badge badge-danger">Falha ao salvar</span>
+        <span class="tag">Projetor 4K</span><span class="tag">Wi-Fi</span>
+      </div>
+      <p class="classes"><code>.badge</code> + <code>-success</code> <code>-warning</code> <code>-info</code> <code>-neutral</code> <code>-brand</code> <code>-danger</code> · <code>.tag</code></p>
+    </section>
+
+    <section class="doc-sec" id="campos" data-titulo="Campos">
+      <header><span class="rotulo">Componentes</span><h2>Campos e formulários</h2><p>Formulários longos viram etapas numeradas. Cada campo tem rótulo visível; dica e erro ficam embaixo.</p></header>
+      <div class="secao-form">
+        <div class="secao-form-topo"><span class="passo">1</span><div><h3>Informações principais</h3><p>O que aparece no catálogo para os alunos.</p></div></div>
+        <div class="secao-form-corpo">
+          <label class="campo" for="d-titulo">Título do evento <span class="obrigatorio">*</span><input id="d-titulo" value="Semana da FCI 2026"></label>
+          <div class="linha-campos">
+            <label class="campo" for="d-ini">Início<input id="d-ini" type="date" value="2026-11-24"></label>
+            <label class="campo" for="d-org">Organizado por<select id="d-org"><option>FCI · Coordenação de Extensão</option><option>IAM</option></select></label>
+            <label class="campo" for="d-vagas" aria-invalid="true">Vagas<input id="d-vagas" type="number" value="0" aria-invalid="true"><span class="campo-erro">Informe pelo menos 1 vaga.</span></label>
+          </div>
+          <label class="campo" for="d-desc">Descrição<textarea id="d-desc" placeholder="Para quem é, o que a pessoa vai aprender, se dá certificado."></textarea><span class="campo-dica">Até 600 caracteres.</span></label>
+          <label class="checkbox-label" for="d-check"><input id="d-check" type="checkbox" checked> Só mostrar sessões com vagas</label>
+          <label class="envio-imagem" for="d-img"><svg width="28" height="28"><use href="#i-img"/></svg><span><b style="color:var(--cor-marca)">Enviar uma foto</b> ou arraste aqui</span><span class="texto-ajuda">JPG ou PNG, 16:9, até 5 MB</span><input id="d-img" type="file" accept="image/*"></label>
+        </div>
+      </div>
+      <p class="classes"><code>.secao-form</code> <code>.passo</code> · <code>.campo</code> <code>.obrigatorio</code> <code>.campo-dica</code> <code>.campo-erro</code> · <code>.linha-campos</code> · <code>.checkbox-label</code> · <code>.envio-imagem</code></p>
+    </section>
+
+    <section class="doc-sec" id="cards" data-titulo="Cards e capas">
+      <header><span class="rotulo">Componentes</span><h2>Cards e capas</h2><p>Todo card tem capa. Sem foto, <code class="dado">Capas.capaHtml()</code> desenha a ilustração do tipo de espaço. Evento encerrado ou espaço inativo fica apagado.</p></header>
+      <div class="capas-demo" id="capas-demo"></div>
+      <div class="grade-cards" id="cards-demo"></div>
+      <p class="classes"><code>.card</code> <code>.card-interativo</code> <code>.card-apagado</code> · <code>.capa</code> <code>.capa-tipo</code> <code>.badge-sobre-imagem</code> · <code>.card-corpo</code> <code>.descricao</code> <code>.fatos</code> · <code>.card-rodape</code> · <code>.grade-cards</code> · <code>.miniatura</code></p>
+    </section>
+
+    <section class="doc-sec" id="indicadores" data-titulo="Indicadores">
+      <header><span class="rotulo">Componentes</span><h2>Indicadores e ocupação</h2><p>O topo de toda tela de gestão. A barra muda de cor em 85% e em 100%, sempre ao lado do número.</p></header>
+      <div class="indicadores">
+        <div class="indicador"><div class="indicador-topo"><span>Vagas</span><span class="indicador-icone"><svg width="18" height="18"><use href="#i-cal"/></svg></span></div><strong>500</strong><small>somando 6 sessões</small></div>
+        <div class="indicador"><div class="indicador-topo"><span>Confirmadas</span><span class="indicador-icone"><svg width="18" height="18"><use href="#i-users"/></svg></span></div><strong>412</strong><small>82% das vagas</small></div>
+        <div class="indicador"><div class="indicador-topo"><span>Fila de espera</span><span class="indicador-icone"><svg width="18" height="18"><use href="#i-hour"/></svg></span></div><strong>42</strong><small>promoção automática ativa</small></div>
+      </div>
+      <div class="amostra" style="gap:32px">
+        <div class="ocupacao"><div class="ocupacao-texto"><span>60% ocupado</span><b>30/50</b></div><div class="barra"><i style="width:60%"></i></div></div>
+        <div class="ocupacao"><div class="ocupacao-texto"><span>92% ocupado</span><b>138/150</b></div><div class="barra"><i class="quase" style="width:92%"></i></div></div>
+        <div class="ocupacao"><div class="ocupacao-texto"><span>100% ocupado</span><b>40/40</b></div><div class="barra"><i class="cheia" style="width:100%"></i></div></div>
+      </div>
+      <p class="classes"><code>.indicadores</code> &gt; <code>.indicador</code> <code>.indicador-icone</code> · <code>.ocupacao</code> <code>.barra &gt; i.quase / i.cheia</code></p>
+    </section>
+
+    <section class="doc-sec" id="tabela" data-titulo="Tabela e filtros">
+      <header><span class="rotulo">Componentes</span><h2>Tabela e filtros</h2><p>Filtros ficam acima da lista. A tabela rola na horizontal no celular, nunca a página.</p></header>
+      <div class="ferramentas">
+        <label class="busca"><svg width="16" height="16"><use href="#i-search"/></svg><input id="d-busca" type="search" placeholder="Buscar por nome ou TIA"></label>
+        <div class="chips" role="group" aria-label="Situação"><button class="chip" type="button" aria-pressed="true">Todas<span class="contador">454</span></button><button class="chip" type="button">Confirmadas<span class="contador">412</span></button><button class="chip" type="button">Fila<span class="contador">42</span></button></div>
+      </div>
+      <div class="painel">
+        <div class="tabela-rolagem"><table class="data-table"><thead><tr><th>Participante</th><th>TIA</th><th>Inscrição</th><th>Situação</th><th></th></tr></thead><tbody>
+          <tr><td><div class="pessoa"><span class="avatar avatar-sm">AS</span><b>Ana Silva Oliveira</b></div></td><td class="dado">32145678</td><td class="dado">10/11 14:02</td><td><span class="badge badge-success">Confirmada</span></td><td class="actions"><button class="btn-icon" type="button" aria-label="Editar"><svg width="16" height="16"><use href="#i-edit"/></svg></button></td></tr>
+          <tr><td><div class="pessoa"><span class="avatar avatar-sm">CM</span><b>Carlos Mendes</b></div></td><td class="dado">41258963</td><td class="dado">12/11 09:15</td><td><span class="badge badge-warning">Fila · 1º</span></td><td class="actions"><button class="btn-icon" type="button" aria-label="Editar"><svg width="16" height="16"><use href="#i-edit"/></svg></button></td></tr>
+          <tr><td><div class="pessoa"><span class="avatar avatar-sm">MC</span><b>Mariana Costa</b></div></td><td class="dado">EXT-0042</td><td class="dado">05/11 18:40</td><td><span class="badge badge-neutral">Cancelada</span></td><td class="actions"><button class="btn-icon" type="button" aria-label="Editar"><svg width="16" height="16"><use href="#i-edit"/></svg></button></td></tr>
+        </tbody></table></div>
+        <div class="paginacao"><span>Mostrando 1–3 de 454</span><div style="display:flex;gap:4px"><button type="button" aria-current="true">1</button><button type="button">2</button><button type="button">3</button></div></div>
+      </div>
+      <p class="classes"><code>.ferramentas</code> <code>.busca</code> <code>.chips</code> <code>.chip[aria-pressed]</code> · <code>.painel</code> <code>.tabela-rolagem</code> <code>.data-table</code> <code>.pessoa</code> <code>.avatar</code> <code>.paginacao</code></p>
+    </section>
+
+    <section class="doc-sec" id="estados" data-titulo="Estados da tela">
+      <header><span class="rotulo">Componentes</span><h2>Carregando e vazio</h2><p>Toda lista mostra o esqueleto enquanto a API responde e uma mensagem útil quando não há nada. Isso resolve o catálogo que hoje abre em branco.</p></header>
+      <div class="dupla">
+        <div class="card"><div class="esqueleto esqueleto-capa"></div><div class="card-corpo"><div class="esqueleto esqueleto-linha" style="width:40%"></div><div class="esqueleto esqueleto-linha" style="width:80%;height:18px"></div><div class="esqueleto esqueleto-linha" style="width:60%"></div></div></div>
+        <div class="painel"><div class="vazio"><svg width="32" height="32"><use href="#i-cal"/></svg><strong>Nenhuma atividade com vagas</strong><span>Tire o filtro "Só com vagas" ou entre na fila de uma sessão lotada.</span><button class="btn btn-secondary btn-sm" type="button">Limpar filtros</button></div></div>
+      </div>
+      <p class="classes"><code>.esqueleto</code> <code>.esqueleto-linha</code> <code>.esqueleto-capa</code> · <code>.vazio</code></p>
+    </section>
+
+    <section class="doc-sec" id="avisos" data-titulo="Avisos e modal">
+      <header><span class="rotulo">Componentes</span><h2>Avisos e modal</h2><p>Os tipos de aviso são os mesmos da função <code class="dado">toast()</code> atual. O modal usa <code class="dado">&lt;dialog&gt;</code> nativo, que já cuida do foco e da tecla Esc.</p></header>
+      <div class="dupla">
+        <div class="toast-area toast-demo">
+          <div class="toast toast-success" role="status">Pronto, sua vaga está garantida.</div>
+          <div class="toast toast-warning" role="status">Sessão lotada. Você é o 3º da fila.</div>
+          <div class="toast toast-error" role="alert">Você já está inscrito em outra sessão nesse horário. Cancele uma delas para continuar.</div>
+        </div>
+        <div class="amostra coluna"><p>O cancelamento de evento com sessões pede um motivo, conforme a spec da tela de gestão.</p><button class="btn btn-outline" type="button" id="abrir-modal">Abrir modal de cancelamento</button></div>
+      </div>
+      <dialog class="modal" id="modal-demo">
+        <form method="dialog">
+          <div class="modal-topo"><h2>Cancelar "Semana da FCI"?</h2><p class="texto-ajuda">O evento tem sessões cadastradas, então ele será cancelado, não apagado. Os inscritos recebem o motivo por e-mail.</p></div>
+          <div class="modal-corpo"><label class="campo" for="d-motivo">Motivo do cancelamento <span class="obrigatorio">*</span><textarea id="d-motivo" placeholder="Ex.: o palestrante não poderá comparecer"></textarea></label></div>
+          <div class="modal-rodape"><button class="btn btn-ghost" value="voltar">Voltar</button><button class="btn btn-primary" value="ok">Cancelar evento</button></div>
+        </form>
+      </dialog>
+      <p class="classes"><code>.toast-area</code> &gt; <code>.toast</code> + <code>-success</code> <code>-warning</code> <code>-error</code> <code>-info</code> · <code>dialog.modal</code> <code>.modal-topo</code> <code>.modal-corpo</code> <code>.modal-rodape</code></p>
+    </section>
+  </main>
+</div>
+
+<script src="capas.js"></script>
+<script>
+const cores = {
+  "paleta-marca": [["--cor-marca", "Vermelho Mackenzie", "#CC141D"], ["--cor-marca-forte", "Vinho", "#9B0B2A"], ["--cor-apoio", "Azul institucional", "#05547F"], ["--cor-dourado", "Dourado", "#9E7D4A"]],
+  "paleta-neutros": [["--cor-texto", "Texto", "#2B2324"], ["--cor-texto-2", "Texto 2", "#6B5F60"], ["--cor-borda", "Borda", "#E8DFDF"], ["--cor-fundo", "Fundo", "#FAF7F7"], ["--cor-realce", "Realce", "#FBEDEE"]],
+  "paleta-estados": [["--cor-sucesso", "Sucesso", "#1E7A3C"], ["--cor-espera", "Espera", "#8A5A00"], ["--cor-neutro", "Neutro", "#5E5657"], ["--cor-info", "Info", "#05547F"], ["--cor-erro", "Erro", "#CC141D"]]
+};
+Object.entries(cores).forEach(([id, lista]) => {
+  document.getElementById(id).innerHTML = lista.map(([t, n, h]) => `<div class="cor"><i style="background:var(${t})"></i><div><b>${n}</b><span class="dado">${t}</span><span class="dado">${h}</span></div></div>`).join("");
+});
+document.getElementById("espacos").innerHTML = [1, 2, 3, 4, 5, 6, 8, 12, 16].map(n => `<div><i style="width:${n * 4}px;height:${n * 4}px"></i>${n * 4}</div>`).join("");
+
+const demosCapa = [["auditorio", "Auditório"], ["sala", "Sala"], ["lab", "Laboratório"], ["online", "Online"]];
+document.getElementById("capas-demo").innerHTML = demosCapa.map(([t, n], i) => `<figure><div class="capa">${Capas.capaPadrao(t, i)}</div><figcaption>${n} · <span class="dado">"${t}"</span></figcaption></figure>`).join("");
+
+const exemplos = [
+  { nome: "Auditório Ruy Barbosa", tipo: "FISICO", titulo: "Semana da FCI", org: "FCI · Extensão", quando: "24/11 a 28/11", local: "Auditório Ruy Barbosa", st: ["badge-success", "Inscrições abertas"], ins: 412, vag: 500, cls: "" },
+  { nome: "Sala Teams FCI", tipo: "ONLINE", titulo: "Seminário Internacional", org: "Laboratório de pesquisa", quando: "27/11 · 10:00", local: "Online · Teams", st: ["badge-warning", "Lotado · fila"], ins: 300, vag: 300, cls: "" },
+  { nome: "Lab. de Computação 3", tipo: "FISICO", titulo: "Hackathon 2026", org: "FCI", quando: "01/10 a 01/11", local: "Lab. de Computação 3", st: ["badge-neutral", "Encerrado"], ins: 96, vag: 120, cls: " card-apagado" }
+];
+document.getElementById("cards-demo").innerHTML = exemplos.map(e => {
+  const p = Math.round(e.ins / e.vag * 100), barra = p >= 100 ? "cheia" : p >= 85 ? "quase" : "";
+  return `<article class="card card-interativo${e.cls}"><div class="capa">${Capas.capaHtml(e)}<span class="badge badge-sobre-imagem ${e.st[0]}">${e.st[1]}</span><span class="capa-tipo">${Capas.ROTULOS[Capas.tipoDaCapa(e.tipo, e.nome)]}</span></div>
+  <div class="card-corpo"><span class="rotulo rotulo-marca">${e.org}</span><h3>${e.titulo}</h3><ul class="fatos"><li><svg width="16" height="16"><use href="#i-cal"/></svg><span class="dado">${e.quando}</span></li><li><svg width="16" height="16"><use href="#i-pin"/></svg>${e.local}</li></ul>
+  <div class="ocupacao"><div class="ocupacao-texto"><span>${p}% ocupado</span><b>${e.ins}/${e.vag}</b></div><div class="barra"><i class="${barra}" style="width:${Math.min(p, 100)}%"></i></div></div></div>
+  <div class="card-rodape"><button class="btn btn-link btn-sm" type="button"><svg width="16" height="16"><use href="#i-users"/></svg>Inscrições</button><button class="btn-icon" type="button" aria-label="Editar"><svg width="16" height="16"><use href="#i-edit"/></svg></button></div></article>`;
+}).join("");
+
+const indice = document.getElementById("indice");
+const secoes = [...document.querySelectorAll(".doc-sec")];
+indice.innerHTML = secoes.map(s => `<a class="menu-item" href="#${s.id}">${s.dataset.titulo}</a>`).join("");
+const marcar = () => {
+  let atual = secoes[0].id;
+  secoes.forEach(s => { if (s.getBoundingClientRect().top < 140) atual = s.id; });
+  indice.querySelectorAll("a").forEach(a => a.toggleAttribute("aria-current", a.getAttribute("href") === "#" + atual));
+  indice.querySelectorAll("a[aria-current]").forEach(a => a.setAttribute("aria-current", "page"));
+};
+document.addEventListener("scroll", marcar, { passive: true }); marcar();
+
+document.addEventListener("click", e => {
+  const chip = e.target.closest(".chip"); if (chip) chip.parentElement.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", c === chip));
+});
+const modal = document.getElementById("modal-demo");
+document.getElementById("abrir-modal").addEventListener("click", () => { if (modal.showModal) modal.showModal(); });
+</script>

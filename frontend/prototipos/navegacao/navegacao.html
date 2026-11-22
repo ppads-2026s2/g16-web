@@ -1,0 +1,303 @@
+<title>Navegação Auditório Inteligente</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@500&display=swap">
+<style>
+/* Layout: página de proposta; no topo um protótipo navegável (papel × aparelho), abaixo o mapa das abas antigas para as novas. */
+:root {
+  --red: #CC141D; --wine: #9B0B2A; --blue: #05547F;
+  --ink: #2B2324; --ink-2: #6B5F60; --line: #E8DFDF;
+  --surface: #FFFFFF; --ground: #FAF7F7; --tint: #FBEDEE; --on-red: #FFFFFF;
+  --ok: #1E7A3C; --ok-bg: #E3F3E8; --wait: #8A5A00; --wait-bg: #FBF0D9; --off: #5E5657; --off-bg: #EFEBEB;
+  --stage: #EFE9E9;
+  --display: "Source Serif 4", Georgia, serif;
+  --ui: Roboto, "Segoe UI", Helvetica, Arial, sans-serif;
+  --data: "Roboto Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --red: #E8424A; --wine: #F07A7F; --blue: #7DBBE0; --ink: #F2ECEC; --ink-2: #B5A9AA; --line: #3A2F30;
+    --surface: #1F1819; --ground: #161112; --tint: #2E1A1C; --on-red: #FFFFFF;
+    --ok: #6FCB8B; --ok-bg: #173323; --wait: #E8B65A; --wait-bg: #36290F; --off: #B5A9AA; --off-bg: #2C2526; --stage: #0F0B0C;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --red: #E8424A; --wine: #F07A7F; --blue: #7DBBE0; --ink: #F2ECEC; --ink-2: #B5A9AA; --line: #3A2F30;
+  --surface: #1F1819; --ground: #161112; --tint: #2E1A1C; --on-red: #FFFFFF;
+  --ok: #6FCB8B; --ok-bg: #173323; --wait: #E8B65A; --wait-bg: #36290F; --off: #B5A9AA; --off-bg: #2C2526; --stage: #0F0B0C;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--ground); color: var(--ink); font: 400 15px/1.55 var(--ui); -webkit-font-smoothing: antialiased; }
+.wrap { max-width: 1120px; margin: 0 auto; padding-block: 36px 72px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 48px; }
+h1, h2, h3 { font-family: var(--display); margin: 0; line-height: 1.15; text-wrap: balance; }
+h1 { font-size: clamp(2rem, 4.5vw, 2.8rem); }
+h2 { font-size: 1.6rem; }
+p { margin: 0; max-width: 68ch; }
+.muted { color: var(--ink-2); }
+.eyebrow { font: 500 12px/1 var(--ui); letter-spacing: .12em; text-transform: uppercase; color: var(--red); }
+.mono { font-family: var(--data); font-size: .88em; }
+section { display: grid; gap: 18px; }
+.head { display: grid; gap: 10px; }
+
+/* Controles */
+.controls { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); padding: 3px; gap: 2px; }
+.seg button { font: 500 14px var(--ui); color: var(--ink-2); background: none; border: 0; border-radius: 6px; padding: 7px 14px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
+.seg button:focus-visible, .proto button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.ctl-label { font-size: 13px; color: var(--ink-2); margin-right: 8px; }
+
+/* Palco do protótipo */
+.stage { background: var(--stage); border-radius: 12px; padding: 24px; display: grid; place-items: center; overflow-x: auto; }
+.proto { background: var(--ground); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; width: 100%; max-width: 1040px; height: 560px; display: flex; flex-direction: column; box-shadow: 0 10px 30px rgba(43,35,36,.10); }
+.proto.phone { width: 375px; max-width: 100%; height: 700px; border-radius: 28px; border-width: 8px; border-color: var(--ink); }
+
+/* Barra superior */
+.topbar { height: 56px; flex: none; display: flex; align-items: center; gap: 20px; padding: 0 20px; background: var(--surface); border-bottom: 1px solid var(--line); }
+.brand { display: flex; align-items: center; gap: 10px; font: 700 17px/1 var(--display); white-space: nowrap; }
+.brand svg { flex: none; }
+.topnav { display: flex; gap: 4px; height: 100%; }
+.topnav button { font: 500 14px var(--ui); background: none; border: 0; border-bottom: 2px solid transparent; color: var(--ink-2); padding: 0 12px; cursor: pointer; height: 100%; }
+.topnav button[aria-current="page"] { color: var(--red); border-bottom-color: var(--red); }
+.spacer { flex: 1; }
+.iconbtn { position: relative; width: 36px; height: 36px; border-radius: 8px; border: 0; background: none; color: var(--ink-2); display: grid; place-items: center; cursor: pointer; }
+.iconbtn:hover { background: var(--ground); color: var(--ink); }
+.iconbtn .dot { position: absolute; top: 5px; right: 5px; min-width: 16px; height: 16px; border-radius: 8px; background: var(--red); color: var(--on-red); font: 700 10px/16px var(--ui); padding: 0 4px; }
+.iconbtn[aria-current="page"] { background: var(--tint); color: var(--red); }
+.avatar { display: flex; align-items: center; gap: 8px; border: 0; background: none; cursor: pointer; padding: 4px 6px; border-radius: 8px; color: var(--ink); font: 500 14px var(--ui); position: relative; }
+.avatar .ini { width: 30px; height: 30px; border-radius: 50%; background: var(--tint); color: var(--red); display: grid; place-items: center; font: 700 12px var(--ui); }
+.avatar small { display: block; font: 400 12px var(--ui); color: var(--ink-2); text-align: left; }
+.menu { position: absolute; right: 0; top: calc(100% + 6px); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 8px 24px rgba(43,35,36,.14); min-width: 180px; padding: 6px; display: grid; z-index: 5; text-align: left; }
+.menu span { padding: 8px 10px; border-radius: 6px; font-size: 14px; color: var(--ink); }
+.menu span:hover { background: var(--ground); }
+.menu hr { border: 0; border-top: 1px solid var(--line); margin: 4px 0; }
+
+/* Corpo */
+.body { flex: 1; display: flex; min-height: 0; }
+.side { width: 232px; flex: none; background: var(--surface); border-right: 1px solid var(--line); padding: 16px 12px; display: flex; flex-direction: column; gap: 18px; overflow-y: auto; }
+.group { display: grid; gap: 2px; }
+.group-label { font: 500 11px var(--ui); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); padding: 0 10px 6px; }
+.side button { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; font: 500 14px var(--ui); color: var(--ink); background: none; border: 0; border-radius: 6px; padding: 8px 10px; cursor: pointer; }
+.side button svg { color: var(--ink-2); flex: none; }
+.side button:hover { background: var(--ground); }
+.side button[aria-current="page"] { background: var(--tint); color: var(--red); }
+.side button[aria-current="page"] svg { color: var(--red); }
+.side .count { margin-left: auto; font: 500 11px var(--data); color: var(--ink-2); }
+.main { flex: 1; min-width: 0; overflow-y: auto; padding: 24px 28px; display: grid; gap: 16px; align-content: start; }
+.crumb { font-size: 12px; color: var(--ink-2); }
+.main h3 { font-size: 1.5rem; }
+.subtabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); overflow-x: auto; }
+.subtabs span { font: 500 13px var(--ui); padding: 8px 12px; color: var(--ink-2); border-bottom: 2px solid transparent; white-space: nowrap; }
+.subtabs span.on { color: var(--ink); border-bottom-color: var(--ink); }
+.ph { display: grid; gap: 10px; }
+.ph .row { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; display: flex; justify-content: space-between; gap: 12px; align-items: center; font-size: 14px; }
+.ph .row b { font-weight: 500; }
+.ph .row .mono { color: var(--ink-2); }
+.badge { display: inline-block; padding: 3px 8px; border-radius: 4px; font: 500 11px var(--ui); letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; }
+.b-ok { background: var(--ok-bg); color: var(--ok); } .b-wait { background: var(--wait-bg); color: var(--wait); } .b-off { background: var(--off-bg); color: var(--off); } .b-red { background: var(--red); color: var(--on-red); }
+.note { font-size: 13px; color: var(--ink-2); border-left: 3px solid var(--blue); padding-left: 12px; }
+
+/* Celular */
+.phone .topbar { height: 52px; padding: 0 12px; gap: 8px; }
+.phone .main { padding: 16px; }
+.tabbar { flex: none; display: flex; background: var(--surface); border-top: 1px solid var(--line); padding: 6px 4px 10px; }
+.tabbar button { flex: 1; display: grid; justify-items: center; gap: 3px; font: 500 11px var(--ui); color: var(--ink-2); background: none; border: 0; padding: 6px 2px; cursor: pointer; border-radius: 8px; position: relative; }
+.tabbar button[aria-current="page"] { color: var(--red); }
+.tabbar button[aria-current="page"]::before { content: ""; position: absolute; top: -7px; left: 30%; right: 30%; height: 2px; background: var(--red); border-radius: 2px; }
+.sheet { position: absolute; inset: auto 0 0 0; background: var(--surface); border-top: 1px solid var(--line); border-radius: 16px 16px 0 0; padding: 12px 12px 76px; box-shadow: 0 -8px 24px rgba(43,35,36,.14); display: grid; gap: 4px; }
+.sheet .grip { width: 36px; height: 4px; border-radius: 2px; background: var(--line); justify-self: center; margin-bottom: 8px; }
+.sheet button { display: flex; gap: 12px; align-items: center; text-align: left; font: 500 15px var(--ui); color: var(--ink); background: none; border: 0; padding: 12px 10px; border-radius: 8px; cursor: pointer; }
+.sheet button[aria-current="page"] { background: var(--tint); color: var(--red); }
+.phone-inner { position: relative; flex: 1; display: flex; flex-direction: column; min-height: 0; }
+
+/* Mapa */
+.table-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 640px; }
+th, td { text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font: 500 12px var(--ui); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
+tr:last-child td { border-bottom: 0; }
+.arrow { color: var(--ink-2); }
+.why { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+.why div { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 16px; display: grid; gap: 6px; align-content: start; }
+.why b { font-family: var(--display); font-size: 1.1rem; font-weight: 600; }
+.stat { display: flex; gap: 32px; flex-wrap: wrap; }
+.stat div { display: grid; }
+.stat strong { font: 700 2.2rem/1 var(--display); }
+.stat span { font-size: 13px; color: var(--ink-2); }
+.open { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 20px 24px; display: grid; gap: 10px; }
+.open ol { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+@media (max-width: 640px) { .stage { padding: 12px; } .proto:not(.phone) { height: 520px; } }
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="mark" viewBox="0 0 48 48"><rect width="48" height="48" rx="10" fill="#CC141D"/><circle cx="24" cy="15" r="3.6" fill="#fff"/><path d="M13 23.5a14.5 14.5 0 0 0 22 0" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/><path d="M9.5 29.5a19.5 19.5 0 0 0 29 0" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" opacity=".8"/><path d="M6.5 35.5a24 24 0 0 0 35 0" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" opacity=".6"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="6" height="6" rx="1.5"/><rect x="11" y="3" width="6" height="6" rx="1.5"/><rect x="3" y="11" width="6" height="6" rx="1.5"/><rect x="11" y="11" width="6" height="6" rx="1.5"/></g></symbol>
+  <symbol id="i-search" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="9" r="5.5"/><path d="M13.2 13.2L17 17"/></g></symbol>
+  <symbol id="i-ticket" viewBox="0 0 20 20"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h11A1.5 1.5 0 0 1 17 6.5V8a2 2 0 0 0 0 4v1.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 3 13.5V12a2 2 0 0 0 0-4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+  <symbol id="i-door" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M5 17V3.5h10V17"/><path d="M3 17h14"/></g><circle cx="12" cy="10.5" r="1" fill="currentColor"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="3" y="4.5" width="14" height="12" rx="2"/><path d="M3 8.5h14M7 3v3M13 3v3"/></g></symbol>
+  <symbol id="i-pin" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.7"><path d="M10 17.5s5.5-5 5.5-9.5a5.5 5.5 0 0 0-11 0c0 4.5 5.5 9.5 5.5 9.5z" stroke-linejoin="round"/><circle cx="10" cy="8" r="2"/></g></symbol>
+  <symbol id="i-users" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="8" cy="7" r="3"/><path d="M2.5 16.5a5.5 5.5 0 0 1 11 0"/><path d="M13 4.3a3 3 0 0 1 0 5.4M15 12a5.5 5.5 0 0 1 2.5 4.5"/></g></symbol>
+  <symbol id="i-bell" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 14V9a5 5 0 0 1 10 0v5l1.5 1.5h-13z"/><path d="M8.5 17.5a1.7 1.7 0 0 0 3 0"/></g></symbol>
+  <symbol id="i-more" viewBox="0 0 20 20"><g fill="currentColor"><circle cx="4.5" cy="10" r="1.6"/><circle cx="10" cy="10" r="1.6"/><circle cx="15.5" cy="10" r="1.6"/></g></symbol>
+</defs></svg>
+
+<div class="wrap">
+  <header class="head">
+    <span class="eyebrow">Proposta 1 · Navegação · para discutir com o grupo</span>
+    <h1>De 11 abas para uma navegação por papel</h1>
+    <p class="muted">Hoje todo mundo vê a mesma barra de abas, que não cabe nem no computador. A proposta separa o que cada pessoa faz: o participante encontra e acompanha atividades, o assistente cuida da porta e o organizador gerencia. Use o protótipo abaixo para trocar de papel e de aparelho. As cores seguem o guia de marca.</p>
+  </header>
+
+  <section>
+    <div class="controls">
+      <div><span class="ctl-label">Papel</span><div class="seg" role="group" aria-label="Papel">
+        <button type="button" data-role="PARTICIPANTE" id="r-part">Participante</button>
+        <button type="button" data-role="ASSISTENTE" id="r-assist">Assistente</button>
+        <button type="button" data-role="ORGANIZADOR" id="r-org" aria-pressed="true">Organizador</button>
+      </div></div>
+      <div><span class="ctl-label">Aparelho</span><div class="seg" role="group" aria-label="Aparelho">
+        <button type="button" data-device="desktop" id="d-desk" aria-pressed="true">Computador</button>
+        <button type="button" data-device="phone" id="d-phone">Celular</button>
+      </div></div>
+    </div>
+    <div class="stage"><div class="proto" id="proto"></div></div>
+    <p class="muted" style="font-size:13px">Protótipo de navegação: os itens do menu funcionam, o conteúdo das telas é só ilustrativo, com dados de exemplo.</p>
+  </section>
+
+  <section>
+    <div class="head">
+      <span class="eyebrow">Por que assim</span>
+      <h2>Quatro decisões</h2>
+    </div>
+    <div class="stat">
+      <div><strong>11</strong><span>abas hoje, iguais para todos</span></div>
+      <div><strong>2–3</strong><span>itens para participante e assistente</span></div>
+      <div><strong>7</strong><span>itens para o organizador, em 3 grupos</span></div>
+    </div>
+    <div class="why">
+      <div><b>Cada papel vê só o que usa</b><span class="muted">O participante tem 2 destinos e cabe numa barra no topo, como no Figma. O organizador tem mais, então ganha um menu lateral agrupado, também como no Figma.</span></div>
+      <div><b>Sessões moram dentro do evento</b><span class="muted">Hoje a aba Sessões pede para escolher o evento num seletor. Na proposta você abre o evento e vê as sessões dele, junto com os inscritos.</span></div>
+      <div><b>Campus, prédios e espaços viram "Locais"</b><span class="muted">São uma hierarquia (campus › prédio › espaço) e quase nunca mudam. Um item com três abas internas substitui três abas soltas.</span></div>
+      <div><b>Conta e notificações saem das abas</b><span class="muted">Notificações ficam só no sino. "Trocar senha" e "Sair" vão para o menu do nome da pessoa. No celular, a Porta do evento vira o primeiro item do assistente.</span></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="head">
+      <span class="eyebrow">Mapa</span>
+      <h2>Para onde vai cada aba atual</h2>
+    </div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Aba hoje</th><th></th><th>Onde fica na proposta</th><th>Quem vê</th></tr></thead>
+      <tbody>
+        <tr><td>Dashboard</td><td class="arrow">→</td><td>Gerenciar › <b>Visão geral</b> (tela inicial do organizador)</td><td>Organizador</td></tr>
+        <tr><td>Catálogo</td><td class="arrow">→</td><td><b>Catálogo</b> (tela inicial do participante)</td><td>Todos</td></tr>
+        <tr><td>Minhas inscrições</td><td class="arrow">→</td><td><b>Minhas inscrições</b></td><td>Todos</td></tr>
+        <tr><td>Porta do evento</td><td class="arrow">→</td><td><b>Porta do evento</b> (tela inicial do assistente)</td><td>Assistente, organizador</td></tr>
+        <tr><td>Eventos</td><td class="arrow">→</td><td>Gerenciar › <b>Eventos</b></td><td>Organizador</td></tr>
+        <tr><td>Sessões</td><td class="arrow">→</td><td>Dentro de cada evento: Eventos › Semana da FCI › <b>Sessões</b></td><td>Organizador</td></tr>
+        <tr><td>Campus</td><td class="arrow">→</td><td rowspan="3">Gerenciar › <b>Locais</b>, com as abas Campus, Prédios e Espaços</td><td rowspan="3">Organizador</td></tr>
+        <tr><td>Prédios</td><td class="arrow">→</td></tr>
+        <tr><td>Espaços</td><td class="arrow">→</td></tr>
+        <tr><td>Usuários</td><td class="arrow">→</td><td>Gerenciar › <b>Usuários</b></td><td>Organizador</td></tr>
+        <tr><td>Notificações</td><td class="arrow">→</td><td><b>Sino</b> no topo, com o número de não lidas</td><td>Todos</td></tr>
+        <tr><td>Trocar senha · Sair</td><td class="arrow">→</td><td>Menu do <b>nome da pessoa</b>, no canto superior direito</td><td>Todos</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section class="open">
+    <span class="eyebrow">Para o grupo decidir</span>
+    <ol>
+      <li>Vale manter duas navegações (barra no topo para participante, menu lateral para organizador) ou preferem o menu lateral para todos?</li>
+      <li>Sessões dentro do evento muda o fluxo de cadastro. O grupo topa, ou prefere manter Sessões como item próprio por enquanto?</li>
+      <li>O organizador também se inscreve em atividades? Se não, "Catálogo" e "Minhas inscrições" podem sair do menu dele.</li>
+    </ol>
+    <p class="muted">Para implementar, a função <span class="mono">abrirAba()</span> do <span class="mono">app.js</span> continua igual: muda só o HTML do menu e a regra de quais itens cada papel vê.</p>
+  </section>
+</div>
+
+<script>
+const ICON = (id, s = 18) => `<svg width="${s}" height="${s}" aria-hidden="true"><use href="#${id}"/></svg>`;
+const PAGES = {
+  catalogo: { label: "Catálogo", icon: "i-search", crumb: "Participar", title: "Catálogo de atividades",
+    body: `<div class="ph"><div class="row"><span><b>IA na pesquisa de graduação</b><br><span class="mono">12/11 · 19:00–21:00</span></span><span class="badge b-red">Inscrições abertas</span></div><div class="row"><span><b>Palestra sobre Cyber Security</b><br><span class="mono">06/11 · 14:30–15:30</span></span><span class="badge b-wait">Lotada · fila</span></div></div>` },
+  minhas: { label: "Minhas inscrições", short: "Inscrições", icon: "i-ticket", crumb: "Participar", title: "Minhas inscrições",
+    body: `<div class="subtabs"><span class="on">Próximas</span><span>Acontecendo</span><span>Já participei</span><span>Canceladas</span></div><div class="ph"><div class="row"><span><b>IA na pesquisa de graduação</b><br><span class="mono">12/11 · 19:00</span></span><span class="badge b-ok">Confirmada</span></div></div>` },
+  porta: { label: "Porta do evento", short: "Porta", icon: "i-door", crumb: "Operar", title: "Porta do evento",
+    body: `<p class="muted">Sessões de hoje. O registro de extras abre quando a sessão começa.</p><div class="ph"><div class="row"><span><b>Palestra de abertura</b><br><span class="mono">hoje · 19:00 · Sala #1</span></span><span class="badge b-ok">3 vagas livres</span></div></div>` },
+  visao: { label: "Visão geral", short: "Visão geral", icon: "i-grid", crumb: "Gerenciar", title: "Visão geral",
+    body: `<div class="ph"><div class="row"><span><b>Semana da FCI</b><br><span class="mono">2/2 confirmadas · 100%</span></span><span class="badge b-ok">Aberto</span></div><div class="row"><span><b>Expo Mackenzie Liberdade</b><br><span class="mono">0/1 confirmadas · 0%</span></span><span class="badge b-ok">Aberto</span></div></div>` },
+  eventos: { label: "Eventos", icon: "i-cal", crumb: "Gerenciar", title: "Eventos",
+    body: `<div class="ph"><div class="row"><span><b>Semana da FCI</b><br><span class="mono">02/11 a 12/11 · 2 sessões</span></span><span class="badge b-ok">Aberto</span></div><div class="row"><span><b>Hackatons</b><br><span class="mono">01/10 a 01/11 · 2 sessões</span></span><span class="badge b-off">Encerrado</span></div></div><p class="note">Ao abrir um evento: abas internas <b>Dados</b>, <b>Sessões</b> e <b>Inscritos</b>. A antiga aba Sessões vive aqui.</p>` },
+  locais: { label: "Locais", icon: "i-pin", crumb: "Gerenciar", title: "Locais",
+    body: `<div class="subtabs"><span>Campus</span><span>Prédios</span><span class="on">Espaços</span></div><div class="ph"><div class="row"><span><b>Auditório Ruy Barbosa</b><br><span class="mono">Higienópolis › Prédio 31 · 150 lugares</span></span><span class="badge b-ok">Ativo</span></div><div class="row"><span><b>Sala Teams · Boas Vindas</b><br><span class="mono">Online</span></span><span class="badge b-ok">Ativo</span></div></div>` },
+  usuarios: { label: "Usuários", icon: "i-users", crumb: "Gerenciar", title: "Usuários e papéis",
+    body: `<div class="ph"><div class="row"><span><b>Ana Lima</b><br><span class="mono">Participante</span></span><span class="muted" style="font-size:13px">Mudar papel</span></div><div class="row"><span><b>Bruno Reis</b><br><span class="mono">Assistente</span></span><span class="muted" style="font-size:13px">Mudar papel</span></div></div>` },
+  notificacoes: { label: "Notificações", icon: "i-bell", crumb: "Conta", title: "Notificações",
+    body: `<div class="ph"><div class="row"><span><b>Você saiu da fila e garantiu a vaga</b><br><span class="mono">Palestra sobre Cyber Security · há 2 h</span></span><span class="badge b-ok">Nova</span></div></div>` }
+};
+const NAV = {
+  PARTICIPANTE: { home: "catalogo", groups: [{ items: ["catalogo", "minhas"] }], mobile: ["catalogo", "minhas", "notificacoes"] },
+  ASSISTENTE: { home: "porta", groups: [{ items: ["porta", "catalogo", "minhas"] }], mobile: ["porta", "catalogo", "minhas", "notificacoes"] },
+  ORGANIZADOR: { home: "visao", groups: [
+      { label: "Gerenciar", items: ["visao", "eventos", "locais", "usuarios"] },
+      { label: "Operar", items: ["porta"] },
+      { label: "Participar", items: ["catalogo", "minhas"] }],
+    mobile: ["visao", "eventos", "porta", "more"], more: ["locais", "usuarios", "catalogo", "minhas", "notificacoes"] }
+};
+const USER = { PARTICIPANTE: ["Ana Lima", "Participante", "AL"], ASSISTENTE: ["Bruno Reis", "Assistente", "BR"], ORGANIZADOR: ["Henrique Storai", "Organizador", "HS"] };
+const state = { role: "ORGANIZADOR", device: "desktop", page: "visao", menu: false, sheet: false };
+const proto = document.getElementById("proto");
+
+function cur(id) { return state.page === id ? ' aria-current="page"' : ""; }
+function bell() { return `<button type="button" class="iconbtn" data-go="notificacoes" aria-label="Notificações, 2 não lidas"${cur("notificacoes")}>${ICON("i-bell", 20)}<span class="dot">2</span></button>`; }
+function avatar(compact) {
+  const [n, r, i] = USER[state.role];
+  return `<button type="button" class="avatar" data-toggle="menu" aria-expanded="${state.menu}"><span class="ini">${i}</span>${compact ? "" : `<span>${n}<small>${r}</small></span>`}${state.menu ? `<div class="menu" role="menu"><span>Trocar senha</span><hr><span>Sair</span></div>` : ""}</button>`;
+}
+function brand(small) { return `<div class="brand">${ICON("mark", small ? 26 : 28)}${small ? "" : "<span>Auditório Inteligente</span>"}</div>`; }
+function page() {
+  const p = PAGES[state.page];
+  return `<div class="main"><span class="crumb">${p.crumb}</span><h3>${p.title}</h3>${p.body}</div>`;
+}
+function render() {
+  const nav = NAV[state.role];
+  proto.className = "proto" + (state.device === "phone" ? " phone" : "");
+  if (state.device === "desktop") {
+    const top = state.role !== "ORGANIZADOR";
+    const topnav = top ? `<nav class="topnav" aria-label="Principal">${nav.groups[0].items.map(id => `<button type="button" data-go="${id}"${cur(id)}>${PAGES[id].label}</button>`).join("")}</nav>` : "";
+    const side = top ? "" : `<nav class="side" aria-label="Principal">${nav.groups.map(g => `<div class="group"><div class="group-label">${g.label}</div>${g.items.map(id => `<button type="button" data-go="${id}"${cur(id)}>${ICON(PAGES[id].icon)}${PAGES[id].label}</button>`).join("")}</div>`).join("")}</nav>`;
+    proto.innerHTML = `<div class="topbar">${brand()}${topnav}<div class="spacer"></div>${bell()}${avatar(false)}</div><div class="body">${side}${page()}</div>`;
+  } else {
+    const inMore = nav.more && nav.more.includes(state.page);
+    const tabs = nav.mobile.map(id => id === "more"
+      ? `<button type="button" data-toggle="sheet"${inMore || state.sheet ? ' aria-current="page"' : ""}>${ICON("i-more", 22)}Mais</button>`
+      : `<button type="button" data-go="${id}"${cur(id)}>${ICON(PAGES[id].icon, 22)}${PAGES[id].short || PAGES[id].label}</button>`).join("");
+    const sheet = state.sheet ? `<div class="sheet"><div class="grip"></div>${nav.more.map(id => `<button type="button" data-go="${id}"${cur(id)}>${ICON(PAGES[id].icon, 20)}${PAGES[id].label}</button>`).join("")}</div>` : "";
+    const showBell = !nav.mobile.includes("notificacoes");
+    proto.innerHTML = `<div class="topbar">${brand(true)}<strong style="font:600 16px var(--display)">${PAGES[state.page].title}</strong><div class="spacer"></div>${showBell ? bell() : ""}${avatar(true)}</div><div class="phone-inner">${page()}${sheet}<nav class="tabbar" aria-label="Principal">${tabs}</nav></div>`;
+  }
+}
+proto.addEventListener("click", e => {
+  const go = e.target.closest("[data-go]"), tg = e.target.closest("[data-toggle]");
+  if (go) { state.page = go.dataset.go; state.menu = false; state.sheet = false; }
+  else if (tg) { const k = tg.dataset.toggle; state[k] = !state[k]; if (k === "menu") state.sheet = false; if (k === "sheet") state.menu = false; }
+  else { state.menu = false; state.sheet = false; }
+  render();
+});
+document.querySelectorAll("[data-role]").forEach(b => b.addEventListener("click", () => {
+  state.role = b.dataset.role; state.page = NAV[state.role].home; state.menu = state.sheet = false;
+  document.querySelectorAll("[data-role]").forEach(x => x.setAttribute("aria-pressed", x === b)); render();
+}));
+document.querySelectorAll("[data-device]").forEach(b => b.addEventListener("click", () => {
+  state.device = b.dataset.device; state.menu = state.sheet = false;
+  document.querySelectorAll("[data-device]").forEach(x => x.setAttribute("aria-pressed", x === b)); render();
+}));
+if (window.matchMedia("(max-width: 640px)").matches) { state.device = "phone"; document.getElementById("d-phone").setAttribute("aria-pressed", "true"); document.getElementById("d-desk").setAttribute("aria-pressed", "false"); }
+render();
+</script>

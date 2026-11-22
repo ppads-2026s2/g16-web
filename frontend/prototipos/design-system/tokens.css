@@ -1,0 +1,116 @@
+/* ==========================================================================
+   Auditório Inteligente · Design tokens · v0.1
+   Base: guia de marca (branding/branding.html). Cores extraídas de
+   mackenzie.br e do Portal do Aluno. Use SEMPRE os tokens, nunca hex solto.
+   ========================================================================== */
+
+:root {
+  /* ---------- Marca ---------- */
+  --cor-marca: #CC141D;          /* vermelho Mackenzie: marca, ação principal, item ativo */
+  --cor-marca-forte: #9B0B2A;    /* vinho: hover/pressionado, títulos de destaque */
+  --cor-apoio: #05547F;          /* azul institucional: informação, links, foco */
+  --cor-dourado: #9E7D4A;        /* certificados e conquistas. Só decoração */
+  --cor-sobre-marca: #FFFFFF;    /* texto em cima do vermelho */
+
+  /* ---------- Neutros (cinza quente, puxado para o vermelho) ---------- */
+  --cor-texto: #2B2324;
+  --cor-texto-2: #6B5F60;        /* secundário, legendas */
+  --cor-texto-3: #9A8E8F;        /* placeholder, ícones apagados. Não usar em texto que precisa ser lido */
+  --cor-borda: #E8DFDF;
+  --cor-borda-suave: #F1EBEB;    /* divisórias dentro de tabelas */
+  --cor-superficie: #FFFFFF;     /* cards, painéis, campos */
+  --cor-fundo: #FAF7F7;          /* fundo das páginas */
+  --cor-realce: #FBEDEE;         /* item ativo do menu, hover de linha */
+  --cor-realce-2: #F6DDDF;
+
+  /* ---------- Estados (nunca só a cor: sempre com texto e/ou ícone) ---------- */
+  --cor-sucesso: #1E7A3C;   --cor-sucesso-fundo: #E3F3E8;   /* confirmada, ativo, presente */
+  --cor-espera: #8A5A00;    --cor-espera-fundo: #FBF0D9;    /* fila, lotado, conflito */
+  --cor-neutro: #5E5657;    --cor-neutro-fundo: #EFEBEB;    /* cancelada, encerrado, rascunho */
+  --cor-info: #05547F;      --cor-info-fundo: #E2EEF5;      /* acontecendo agora */
+  --cor-erro: #CC141D;      --cor-erro-fundo: #FBEDEE;      /* erro de verdade, com ícone de alerta */
+
+  /* ---------- Tipografia ---------- */
+  --fonte-titulo: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --fonte-ui: Roboto, "Segoe UI", Helvetica, Arial, sans-serif;
+  --fonte-dados: "Roboto Mono", ui-monospace, Consolas, monospace;
+
+  --texto-xs: 0.75rem;    /* 12px · legendas, rótulos em caixa alta */
+  --texto-sm: 0.8125rem;  /* 13px · texto auxiliar */
+  --texto-md: 0.875rem;   /* 14px · interface (padrão) */
+  --texto-lg: 1rem;       /* 16px · texto corrido, campos no celular */
+  --titulo-sm: 1.125rem;  /* 18px · título de card e painel */
+  --titulo-md: 1.5rem;    /* 24px · título de seção */
+  --titulo-lg: 2rem;      /* 32px · título da página */
+  --titulo-xl: 2.5rem;    /* 40px · destaque do catálogo */
+
+  --peso-normal: 400;
+  --peso-medio: 500;
+  --peso-titulo: 600;
+  --peso-forte: 700;
+  --entrelinha: 1.5;
+  --espaco-rotulo: 0.1em; /* letter-spacing de rótulos em caixa alta */
+
+  /* ---------- Espaço (base 4px) ---------- */
+  --esp-1: 4px;  --esp-2: 8px;  --esp-3: 12px; --esp-4: 16px;
+  --esp-5: 20px; --esp-6: 24px; --esp-8: 32px; --esp-12: 48px; --esp-16: 64px;
+
+  /* ---------- Forma ---------- */
+  --raio-sm: 4px;     /* tags, badges retos */
+  --raio-md: 6px;     /* botões, campos */
+  --raio-lg: 10px;    /* cards, painéis */
+  --raio-pill: 999px; /* status, chips */
+
+  --sombra-1: 0 1px 2px rgba(43, 35, 36, .06), 0 4px 14px rgba(43, 35, 36, .06);
+  --sombra-2: 0 2px 4px rgba(43, 35, 36, .06), 0 10px 24px rgba(43, 35, 36, .10);
+  --sombra-flutuante: 0 8px 28px rgba(43, 35, 36, .18);
+  --anel-foco: 0 0 0 3px color-mix(in srgb, var(--cor-marca) 18%, transparent);
+
+  /* ---------- Layout ---------- */
+  --largura-menu: 248px;
+  --altura-topo: 60px;
+  --largura-conteudo: 1280px;
+  --largura-texto: 65ch;
+  --z-topo: 10; --z-menu: 20; --z-modal: 50; --z-toast: 60;
+
+  /* ---------- Movimento ---------- */
+  --dur-rapida: 120ms;
+  --dur-media: 200ms;
+  --curva: cubic-bezier(.2, .7, .3, 1);
+}
+
+/* ---------- Modo escuro ---------- */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --cor-marca: #E8424A; --cor-marca-forte: #F07A7F; --cor-apoio: #7DBBE0; --cor-dourado: #C9A877;
+    --cor-texto: #F2ECEC; --cor-texto-2: #B5A9AA; --cor-texto-3: #85797A;
+    --cor-borda: #3A2F30; --cor-borda-suave: #2C2425;
+    --cor-superficie: #1F1819; --cor-fundo: #161112; --cor-realce: #2E1A1C; --cor-realce-2: #43202A;
+    --cor-sucesso: #6FCB8B; --cor-sucesso-fundo: #173323;
+    --cor-espera: #E8B65A;  --cor-espera-fundo: #36290F;
+    --cor-neutro: #B5A9AA;  --cor-neutro-fundo: #2C2526;
+    --cor-info: #7DBBE0;    --cor-info-fundo: #13293A;
+    --cor-erro: #F07A7F;    --cor-erro-fundo: #2E1A1C;
+    --sombra-1: 0 1px 2px rgba(0,0,0,.3), 0 4px 14px rgba(0,0,0,.25);
+    --sombra-2: 0 2px 4px rgba(0,0,0,.3), 0 10px 24px rgba(0,0,0,.35);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --cor-marca: #E8424A; --cor-marca-forte: #F07A7F; --cor-apoio: #7DBBE0; --cor-dourado: #C9A877;
+  --cor-texto: #F2ECEC; --cor-texto-2: #B5A9AA; --cor-texto-3: #85797A;
+  --cor-borda: #3A2F30; --cor-borda-suave: #2C2425;
+  --cor-superficie: #1F1819; --cor-fundo: #161112; --cor-realce: #2E1A1C; --cor-realce-2: #43202A;
+  --cor-sucesso: #6FCB8B; --cor-sucesso-fundo: #173323;
+  --cor-espera: #E8B65A;  --cor-espera-fundo: #36290F;
+  --cor-neutro: #B5A9AA;  --cor-neutro-fundo: #2C2526;
+  --cor-info: #7DBBE0;    --cor-info-fundo: #13293A;
+  --cor-erro: #F07A7F;    --cor-erro-fundo: #2E1A1C;
+  --sombra-1: 0 1px 2px rgba(0,0,0,.3), 0 4px 14px rgba(0,0,0,.25);
+  --sombra-2: 0 2px 4px rgba(0,0,0,.3), 0 10px 24px rgba(0,0,0,.35);
+  color-scheme: dark;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-rapida: 0ms; --dur-media: 0ms; }
+}

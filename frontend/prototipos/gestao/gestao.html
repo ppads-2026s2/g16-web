@@ -1,0 +1,542 @@
+<title>Gestão Auditório Inteligente</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@500&display=swap">
+<style>
+/* Layout: o próprio protótipo é a página — menu lateral fixo + área de trabalho; cada tela de gestão = cabeçalho, indicadores, barra de ferramentas, conteúdo. */
+:root {
+  --red: #CC141D; --wine: #9B0B2A; --blue: #05547F; --gold: #9E7D4A;
+  --ink: #2B2324; --ink-2: #6B5F60; --ink-3: #9A8E8F; --line: #E8DFDF; --line-2: #F1EBEB;
+  --surface: #FFFFFF; --ground: #FAF7F7; --tint: #FBEDEE; --tint-2: #F6DDDF; --on-red: #FFFFFF;
+  --ok: #1E7A3C; --ok-bg: #E3F3E8; --wait: #8A5A00; --wait-bg: #FBF0D9; --off: #5E5657; --off-bg: #EFEBEB; --info: #05547F; --info-bg: #E2EEF5;
+  --shadow: 0 1px 2px rgba(43,35,36,.06), 0 4px 14px rgba(43,35,36,.06);
+  --display: "Source Serif 4", Georgia, serif;
+  --ui: Roboto, "Segoe UI", Helvetica, Arial, sans-serif;
+  --data: "Roboto Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --red: #E8424A; --wine: #F07A7F; --blue: #7DBBE0; --gold: #C9A877;
+    --ink: #F2ECEC; --ink-2: #B5A9AA; --ink-3: #85797A; --line: #3A2F30; --line-2: #2C2425;
+    --surface: #1F1819; --ground: #161112; --tint: #2E1A1C; --tint-2: #43202A; --on-red: #FFFFFF;
+    --ok: #6FCB8B; --ok-bg: #173323; --wait: #E8B65A; --wait-bg: #36290F; --off: #B5A9AA; --off-bg: #2C2526; --info: #7DBBE0; --info-bg: #13293A;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 4px 14px rgba(0,0,0,.25);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --red: #E8424A; --wine: #F07A7F; --blue: #7DBBE0; --gold: #C9A877;
+  --ink: #F2ECEC; --ink-2: #B5A9AA; --ink-3: #85797A; --line: #3A2F30; --line-2: #2C2425;
+  --surface: #1F1819; --ground: #161112; --tint: #2E1A1C; --tint-2: #43202A; --on-red: #FFFFFF;
+  --ok: #6FCB8B; --ok-bg: #173323; --wait: #E8B65A; --wait-bg: #36290F; --off: #B5A9AA; --off-bg: #2C2526; --info: #7DBBE0; --info-bg: #13293A;
+  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 4px 14px rgba(0,0,0,.25);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { background: var(--ground); color: var(--ink); font: 400 14px/1.5 var(--ui); -webkit-font-smoothing: antialiased; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+h1, h2, h3 { margin: 0; line-height: 1.15; text-wrap: balance; }
+p { margin: 0; }
+.mono { font-family: var(--data); font-size: .92em; font-variant-numeric: tabular-nums; }
+.muted { color: var(--ink-2); }
+
+/* Faixa do protótipo */
+.protobar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding-block: 8px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); background: var(--ink); color: var(--ground); font-size: 12px; }
+.protobar b { font-weight: 500; }
+.protobar .views { display: flex; flex-wrap: wrap; gap: 4px; margin-left: auto; }
+.protobar button { border: 1px solid color-mix(in srgb, var(--ground) 30%, transparent); background: none; color: var(--ground); border-radius: 999px; padding: 3px 10px; font-size: 12px; }
+.protobar button[aria-pressed="true"] { background: var(--ground); color: var(--ink); }
+
+/* Estrutura */
+.app { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: calc(100% - 40px); }
+.side { background: var(--surface); border-right: 1px solid var(--line); display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; padding-left: env(safe-area-inset-left, 0px); }
+.side-head { padding: 18px 16px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--line); }
+.side-head b { display: block; font: 700 16px/1.1 var(--display); }
+.side-head small { color: var(--ink-2); font-size: 12px; }
+.cta { margin: 16px; display: flex; align-items: center; justify-content: center; gap: 8px; background: var(--red); color: var(--on-red); border: 0; border-radius: 6px; padding: 10px; font-weight: 500; }
+.cta:hover { background: var(--wine); }
+.nav { display: grid; gap: 2px; padding: 0 12px; }
+.nav-label { font: 500 11px var(--ui); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); padding: 14px 10px 6px; }
+.nav button { display: flex; align-items: center; gap: 10px; border: 0; background: none; border-radius: 6px; padding: 9px 10px; text-align: left; font-weight: 500; color: var(--ink); }
+.nav button svg { color: var(--ink-2); flex: none; }
+.nav button:hover { background: var(--ground); }
+.nav button[aria-current="page"] { background: var(--tint); color: var(--red); box-shadow: inset 3px 0 0 var(--red); }
+.nav button[aria-current="page"] svg { color: var(--red); }
+.nav .pill { margin-left: auto; font: 500 11px var(--data); background: var(--ground); color: var(--ink-2); border-radius: 999px; padding: 1px 7px; }
+.side-foot { margin-top: auto; padding: 12px; border-top: 1px solid var(--line); display: grid; gap: 2px; }
+.side-foot button { display: flex; gap: 10px; align-items: center; border: 0; background: none; padding: 9px 10px; border-radius: 6px; color: var(--ink-2); text-align: left; }
+.side-foot button:hover { background: var(--ground); color: var(--ink); }
+
+.work { min-width: 0; display: flex; flex-direction: column; }
+.top { height: 60px; display: flex; align-items: center; gap: 12px; padding-left: 28px; padding-right: max(28px, env(safe-area-inset-right, 0px)); background: var(--surface); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 4; }
+.search { flex: 1; max-width: 420px; display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); background: var(--ground); border-radius: 8px; padding: 0 12px; height: 38px; color: var(--ink-2); }
+.search input { border: 0; background: none; outline: 0; flex: 1; min-width: 0; color: var(--ink); }
+.search kbd { font: 500 11px var(--data); border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; color: var(--ink-3); }
+.top .sp { flex: 1; }
+.ibtn { position: relative; width: 38px; height: 38px; border: 0; border-radius: 8px; background: none; color: var(--ink-2); display: grid; place-items: center; }
+.ibtn:hover { background: var(--ground); color: var(--ink); }
+.ibtn .dot { position: absolute; top: 6px; right: 6px; width: 8px; height: 8px; border-radius: 50%; background: var(--red); border: 2px solid var(--surface); }
+.me { display: flex; align-items: center; gap: 10px; padding-left: 12px; border-left: 1px solid var(--line); }
+.me b { font-weight: 500; display: block; line-height: 1.2; }
+.me small { color: var(--ink-2); font-size: 12px; }
+.av { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font: 700 12px var(--ui); background: var(--tint); color: var(--red); flex: none; }
+.av.sm { width: 28px; height: 28px; font-size: 11px; }
+.av.b { background: var(--info-bg); color: var(--info); } .av.g { background: var(--ok-bg); color: var(--ok); } .av.y { background: var(--wait-bg); color: var(--wait); }
+
+.page { padding-block: 24px 64px; padding-left: 28px; padding-right: max(28px, env(safe-area-inset-right, 0px)); display: grid; gap: 20px; align-content: start; max-width: 1280px; width: 100%; }
+.crumbs { display: flex; gap: 6px; font-size: 12px; color: var(--ink-2); flex-wrap: wrap; }
+.crumbs span:last-child { color: var(--ink); font-weight: 500; }
+.phead { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.phead h1 { font: 700 clamp(1.6rem, 3vw, 2.1rem)/1.1 var(--display); }
+.phead p { margin-top: 6px; color: var(--ink-2); }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn { display: inline-flex; align-items: center; gap: 8px; border-radius: 6px; padding: 9px 14px; font-weight: 500; border: 1px solid transparent; white-space: nowrap; }
+.btn-p { background: var(--red); color: var(--on-red); }
+.btn-p:hover { background: var(--wine); }
+.btn-s { background: var(--surface); border-color: var(--line); color: var(--ink); }
+.btn-s:hover { border-color: var(--ink-3); }
+.btn-g { background: none; color: var(--red); padding-inline: 8px; }
+
+/* Indicadores */
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+.kpi { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: grid; gap: 6px; box-shadow: var(--shadow); }
+.kpi-top { display: flex; justify-content: space-between; align-items: center; color: var(--ink-2); font-size: 13px; }
+.kpi-ic { width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; background: var(--tint); color: var(--red); }
+.kpi strong { font: 700 1.9rem/1.1 var(--display); font-variant-numeric: tabular-nums; }
+.kpi small { font-size: 12px; color: var(--ink-2); }
+.kpi small .up { color: var(--ok); font-weight: 500; }
+
+/* Painéis */
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow); min-width: 0; }
+.panel-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.panel-h h2 { font: 600 1.15rem/1.2 var(--display); }
+.panel-b { padding: 18px; }
+.cols { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+
+/* Barra de ferramentas */
+.toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.toolbar .search { background: var(--surface); max-width: 340px; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 500; color: var(--ink-2); }
+.chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--surface); }
+.chip .n { font-family: var(--data); font-size: 11px; opacity: .75; margin-left: 4px; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; padding: 2px; background: var(--surface); margin-left: auto; }
+.seg button { border: 0; background: none; border-radius: 6px; padding: 6px 8px; color: var(--ink-2); display: grid; place-items: center; }
+.seg button[aria-pressed="true"] { background: var(--tint); color: var(--red); }
+.select { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 8px 10px; font-size: 13px; }
+
+/* Status */
+.st { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px; font: 500 12px/1.4 var(--ui); white-space: nowrap; }
+.st::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.st-ok { background: var(--ok-bg); color: var(--ok); }
+.st-wait { background: var(--wait-bg); color: var(--wait); }
+.st-off { background: var(--off-bg); color: var(--off); }
+.st-info { background: var(--info-bg); color: var(--info); }
+.st-brand { background: var(--red); color: var(--on-red); }
+.st-brand::before { background: var(--on-red); }
+.on-img { position: absolute; top: 10px; left: 10px; background: var(--surface); box-shadow: 0 1px 4px rgba(0,0,0,.2); }
+.on-img.st-ok { color: var(--ok); } .on-img.st-off { color: var(--off); } .on-img.st-wait { color: var(--wait); }
+
+/* Ocupação */
+.occ { display: grid; gap: 4px; min-width: 120px; }
+.occ-t { display: flex; justify-content: space-between; font-size: 12px; color: var(--ink-2); }
+.occ-t b { font: 500 12px var(--data); color: var(--ink); }
+.bar { height: 6px; border-radius: 3px; background: var(--line-2); overflow: hidden; }
+.bar i { display: block; height: 100%; border-radius: 3px; background: var(--ok); }
+.bar i.hi { background: var(--wait); } .bar i.full { background: var(--red); }
+
+/* Capas */
+.cover { position: relative; aspect-ratio: 16 / 9; max-width: 100%; overflow: hidden; background: #2a0a0f; }
+.cover svg, .cover img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; }
+.cover .kind { position: absolute; right: 10px; bottom: 10px; font: 500 11px var(--ui); letter-spacing: .08em; text-transform: uppercase; color: #fff; background: rgba(20,8,10,.55); padding: 3px 8px; border-radius: 4px; }
+.thumb { width: 64px; height: 40px; border-radius: 6px; overflow: hidden; position: relative; flex: none; }
+.thumb svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* Cards */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; box-shadow: var(--shadow); transition: transform .15s ease, box-shadow .15s ease; }
+.card:hover { transform: translateY(-2px); box-shadow: 0 2px 4px rgba(43,35,36,.06), 0 10px 24px rgba(43,35,36,.10); }
+.card.dim .cover { filter: grayscale(.85); }
+.card.dim { background: var(--ground); }
+.card-b { padding: 16px; display: grid; gap: 10px; flex: 1; align-content: start; }
+.eyebrow { font: 500 11px var(--ui); letter-spacing: .1em; text-transform: uppercase; color: var(--red); }
+.card h3 { font: 600 1.15rem/1.25 var(--display); }
+.card .desc { color: var(--ink-2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.facts { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; font-size: 13px; color: var(--ink-2); }
+.facts li { display: flex; gap: 8px; align-items: center; }
+.facts svg { flex: none; color: var(--ink-3); }
+.tags { display: flex; gap: 6px; flex-wrap: wrap; }
+.tag { font-size: 12px; background: var(--ground); border: 1px solid var(--line); border-radius: 4px; padding: 1px 7px; color: var(--ink-2); }
+.card-f { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px; border-top: 1px solid var(--line); }
+.linkbtn { border: 0; background: none; color: var(--red); font-weight: 500; display: inline-flex; gap: 6px; align-items: center; padding: 4px 0; }
+.mini { border: 0; background: none; width: 32px; height: 32px; border-radius: 6px; color: var(--ink-2); display: grid; place-items: center; }
+.mini:hover { background: var(--ground); color: var(--ink); }
+
+/* Tabelas */
+.tw { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; min-width: 720px; }
+th { text-align: left; font: 500 12px var(--ui); letter-spacing: .05em; text-transform: uppercase; color: var(--ink-2); padding: 10px 18px; background: var(--ground); border-bottom: 1px solid var(--line); white-space: nowrap; }
+td { padding: 12px 18px; border-bottom: 1px solid var(--line-2); vertical-align: middle; }
+tr:last-child td { border-bottom: 0; }
+tbody tr:hover { background: color-mix(in srgb, var(--tint) 45%, transparent); }
+.who { display: flex; align-items: center; gap: 10px; }
+.who b { font-weight: 500; display: block; }
+.who small { color: var(--ink-2); font-size: 12px; }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+.pager { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 18px; border-top: 1px solid var(--line); font-size: 13px; color: var(--ink-2); flex-wrap: wrap; }
+.pages { display: flex; gap: 4px; }
+.pages button { min-width: 30px; height: 30px; border: 1px solid var(--line); background: var(--surface); border-radius: 6px; font: 500 12px var(--data); }
+.pages button[aria-current="true"] { background: var(--red); border-color: var(--red); color: var(--on-red); }
+
+/* Hoje */
+.today { display: grid; gap: 10px; }
+.today-i { display: flex; gap: 12px; align-items: center; }
+.today-i b { font-weight: 500; display: block; }
+.today-i small { color: var(--ink-2); font-size: 12px; }
+.today-i .mono { color: var(--ink); font-size: 12px; }
+
+/* Formulário */
+.form-grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start; }
+.fsec { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow); }
+.fsec-h { display: flex; gap: 12px; align-items: flex-start; padding: 16px 20px; border-bottom: 1px solid var(--line); }
+.step { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--tint); color: var(--red); font: 700 12px var(--data); flex: none; }
+.fsec-h h2 { font: 600 1.1rem/1.3 var(--display); }
+.fsec-h p { font-size: 13px; color: var(--ink-2); }
+.fsec-b { padding: 18px 20px; display: grid; gap: 14px; }
+.row2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; }
+.field { display: grid; gap: 6px; }
+.field label { font-size: 13px; font-weight: 500; }
+.field label i { color: var(--red); font-style: normal; }
+.field .hint { font-size: 12px; color: var(--ink-2); }
+.field input, .field select, .field textarea { width: 100%; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); padding: 9px 11px; }
+.field textarea { resize: vertical; min-height: 96px; line-height: 1.5; }
+.field input:focus, .field select:focus, .field textarea:focus { outline: 0; border-color: var(--red); box-shadow: 0 0 0 3px color-mix(in srgb, var(--red) 15%, transparent); }
+.counter { font: 500 11px var(--data); color: var(--ink-3); justify-self: end; }
+.drop { border: 1.5px dashed var(--ink-3); border-radius: 10px; padding: 18px; display: grid; gap: 10px; justify-items: center; text-align: center; background: var(--ground); color: var(--ink-2); }
+.drop.over { border-color: var(--red); background: var(--tint); }
+.drop input { display: none; }
+.covers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.covers button { border: 2px solid transparent; border-radius: 8px; padding: 0; overflow: hidden; background: none; position: relative; aspect-ratio: 16/9; }
+.covers button svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.covers button[aria-pressed="true"] { border-color: var(--red); }
+.covers span { position: absolute; left: 4px; bottom: 3px; font: 500 10px var(--ui); color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.6); }
+.sess { display: grid; gap: 10px; }
+.sess-i { display: grid; grid-template-columns: 80px minmax(0, 1fr) auto; gap: 12px; align-items: center; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+.sess-i .when { font: 500 12px var(--data); color: var(--ink); line-height: 1.3; }
+.sess-i .when small { display: block; color: var(--ink-2); font-family: var(--ui); }
+.sess-i b { font-weight: 500; }
+.sess-i small { color: var(--ink-2); }
+.add { border: 1.5px dashed var(--line); background: none; border-radius: 8px; padding: 10px; color: var(--red); font-weight: 500; }
+.add:hover { border-color: var(--red); background: var(--tint); }
+.sticky { position: sticky; top: 80px; display: grid; gap: 12px; }
+.preview-label { font: 500 11px var(--ui); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); }
+.checklist { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 13px; }
+.checklist li { display: flex; gap: 8px; align-items: center; color: var(--ink-2); }
+.checklist li.ok { color: var(--ink); }
+.checklist li svg { color: var(--ink-3); } .checklist li.ok svg { color: var(--ok); }
+.formbar { display: flex; justify-content: flex-end; gap: 8px; }
+
+/* Catálogo */
+.hero { position: relative; border-radius: 12px; overflow: hidden; min-height: 220px; display: flex; align-items: flex-end; color: #fff; }
+.hero svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(25,6,9,.88) 0%, rgba(25,6,9,.55) 55%, rgba(25,6,9,.1) 100%); }
+.hero-c { position: relative; z-index: 1; padding: 28px; display: grid; gap: 10px; max-width: 560px; }
+.hero-c .eyebrow { color: #FFD5D7; }
+.hero-c h2 { font: 700 clamp(1.6rem, 3.5vw, 2.3rem)/1.1 var(--display); }
+.hero-c p { color: #F3E3E4; }
+.hero-c .btn-p { justify-self: start; }
+
+.note { font-size: 13px; color: var(--ink-2); border-left: 3px solid var(--blue); padding: 2px 0 2px 12px; }
+.be { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; display: grid; gap: 10px; }
+.be h2 { font: 600 1.1rem var(--display); }
+.be code { font-family: var(--data); font-size: 12px; background: var(--ground); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; }
+.be ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
+
+/* Responsivo */
+@media (max-width: 1080px) { .form-grid, .cols { grid-template-columns: 1fr; } .sticky { position: static; } }
+@media (max-width: 860px) {
+  .app { grid-template-columns: 1fr; }
+  .side { position: static; height: auto; flex-direction: row; align-items: center; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--line); padding-left: max(8px, env(safe-area-inset-left, 0px)); }
+  .side-head, .side-foot, .cta, .nav-label { display: none; }
+  .nav { display: flex; padding: 8px 0; }
+  .nav button { white-space: nowrap; }
+  .nav button[aria-current="page"] { box-shadow: inset 0 -2px 0 var(--red); }
+  .top { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .me div, .search kbd { display: none; }
+  .page { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .sess-i { grid-template-columns: 70px minmax(0, 1fr); }
+  .sess-i > :last-child { grid-column: 1 / -1; justify-self: start; }
+  .covers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) { .card { transition: none; } .card:hover { transform: none; } }
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="mark" viewBox="0 0 48 48"><rect width="48" height="48" rx="10" fill="#CC141D"/><circle cx="24" cy="15" r="3.6" fill="#fff"/><path d="M13 23.5a14.5 14.5 0 0 0 22 0" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/><path d="M9.5 29.5a19.5 19.5 0 0 0 29 0" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" opacity=".8"/><path d="M6.5 35.5a24 24 0 0 0 35 0" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" opacity=".6"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="6" height="6" rx="1.5"/><rect x="11" y="3" width="6" height="6" rx="1.5"/><rect x="3" y="11" width="6" height="6" rx="1.5"/><rect x="11" y="11" width="6" height="6" rx="1.5"/></g></symbol>
+  <symbol id="i-cal" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="3" y="4.5" width="14" height="12" rx="2"/><path d="M3 8.5h14M7 3v3M13 3v3"/></g></symbol>
+  <symbol id="i-pin" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.7"><path d="M10 17.5s5.5-5 5.5-9.5a5.5 5.5 0 0 0-11 0c0 4.5 5.5 9.5 5.5 9.5z" stroke-linejoin="round"/><circle cx="10" cy="8" r="2"/></g></symbol>
+  <symbol id="i-users" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="8" cy="7" r="3"/><path d="M2.5 16.5a5.5 5.5 0 0 1 11 0"/><path d="M13 4.3a3 3 0 0 1 0 5.4M15 12a5.5 5.5 0 0 1 2.5 4.5"/></g></symbol>
+  <symbol id="i-list" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M7 5h10M7 10h10M7 15h10"/><circle cx="3.5" cy="5" r=".6" fill="currentColor"/><circle cx="3.5" cy="10" r=".6" fill="currentColor"/><circle cx="3.5" cy="15" r=".6" fill="currentColor"/></g></symbol>
+  <symbol id="i-door" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M5 17V3.5h10V17"/><path d="M3 17h14"/></g><circle cx="12" cy="10.5" r="1" fill="currentColor"/></symbol>
+  <symbol id="i-search" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="9" r="5.5"/><path d="M13.2 13.2L17 17"/></g></symbol>
+  <symbol id="i-bell" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 14V9a5 5 0 0 1 10 0v5l1.5 1.5h-13z"/><path d="M8.5 17.5a1.7 1.7 0 0 0 3 0"/></g></symbol>
+  <symbol id="i-plus" viewBox="0 0 20 20"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-seat" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M5 10V6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v4"/><path d="M3 10h14v3H3zM5 13v3M15 13v3"/></g></symbol>
+  <symbol id="i-clock" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="M10 6v4l2.5 2"/></g></symbol>
+  <symbol id="i-user" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="10" cy="7" r="3.2"/><path d="M4 17a6 6 0 0 1 12 0"/></g></symbol>
+  <symbol id="i-hour" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M6 3h8M6 17h8M7 3c0 4 6 4 6 7s-6 3-6 7M13 3c0 4-6 4-6 7s6 3 6 7"/></g></symbol>
+  <symbol id="i-check" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7"/><path d="M7 10.2l2 2 4-4.2"/></g></symbol>
+  <symbol id="i-edit" viewBox="0 0 20 20"><path d="M4 16l1-4 8-8 3 3-8 8zM11.5 5.5l3 3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+  <symbol id="i-dots" viewBox="0 0 20 20"><g fill="currentColor"><circle cx="10" cy="4.5" r="1.5"/><circle cx="10" cy="10" r="1.5"/><circle cx="10" cy="15.5" r="1.5"/></g></symbol>
+  <symbol id="i-down" viewBox="0 0 20 20"><path d="M10 3v10M6 9l4 4 4-4M4 17h12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-img" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="2.5" y="4" width="15" height="12" rx="2"/><circle cx="7" cy="8.5" r="1.5"/><path d="M3 14l4.5-4 3.5 3 2.5-2 4 3.5"/></g></symbol>
+  <symbol id="i-wifi" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 8a10 10 0 0 1 14 0M5.5 11a6.5 6.5 0 0 1 9 0M8 14a3 3 0 0 1 4 0"/></g></symbol>
+  <symbol id="i-gear" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="10" cy="10" r="2.6"/><path d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M4.7 15.3l1.4-1.4M13.9 6.1l1.4-1.4" stroke-linecap="round"/></g></symbol>
+  <symbol id="i-out" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4H4.5v12H8M12 6.5L15.5 10 12 13.5M15.5 10H7.5"/></g></symbol>
+</defs></svg>
+
+<div class="protobar">
+  <span><b>Protótipo de gestão</b> · dados de exemplo · as capas são ilustrações padrão até o organizador enviar uma foto</span>
+  <div class="views" id="views" role="group" aria-label="Telas do protótipo"></div>
+</div>
+
+<div class="app">
+  <aside class="side">
+    <div class="side-head"><svg width="36" height="36" aria-hidden="true"><use href="#mark"/></svg><div><b>Auditório Inteligente</b><small>Gestão · FCI</small></div></div>
+    <button class="cta" type="button" data-go="novo"><svg width="16" height="16"><use href="#i-plus"/></svg>Novo evento</button>
+    <nav class="nav" id="nav" aria-label="Gestão"></nav>
+    <div class="side-foot">
+      <button type="button"><svg width="18" height="18"><use href="#i-gear"/></svg>Configurações</button>
+      <button type="button"><svg width="18" height="18"><use href="#i-out"/></svg>Sair</button>
+    </div>
+  </aside>
+  <div class="work">
+    <header class="top">
+      <label class="search"><svg width="16" height="16"><use href="#i-search"/></svg><input id="q-global" type="search" placeholder="Buscar evento, sessão, local ou pessoa"><kbd>/</kbd></label>
+      <div class="sp"></div>
+      <button class="ibtn" type="button" aria-label="Notificações, há novas"><svg width="20" height="20"><use href="#i-bell"/></svg><span class="dot"></span></button>
+      <div class="me"><span class="av">HS</span><div><b>Henrique Storai</b><small>Organizador</small></div></div>
+    </header>
+    <main class="page" id="page"></main>
+  </div>
+</div>
+
+<script>
+/* ---------- Capas ilustradas (padrão quando não há foto) ---------- */
+let uid = 0;
+function cover(kind, v = 0) {
+  const id = "c" + (uid++);
+  const bgs = [["#3B0B13", "#14060A"], ["#2D0F1A", "#0F0709"], ["#3A1410", "#160807"], ["#24121C", "#0C0609"]];
+  const [a, b] = bgs[v % bgs.length];
+  let art = "";
+  if (kind === "auditorio") {
+    art += `<rect x="130" y="22" width="140" height="64" rx="3" fill="#F6E7D8" opacity=".9"/><rect x="138" y="30" width="124" height="48" fill="url(#${id}s)"/>`;
+    art += `<rect x="0" y="92" width="400" height="10" fill="#5B1A12" opacity=".8"/>`;
+    for (let i = 0; i < 7; i++) {
+      const ry = 26 + i * 15, w = 170 + i * 42, y = 104 + i * 15;
+      const col = i % 2 ? "#9B0B2A" : "#B5121A";
+      art += `<path d="M${200 - w / 2} ${y} Q200 ${y + ry * .55} ${200 + w / 2} ${y}" fill="none" stroke="${col}" stroke-width="${8 + i * 1.3}" stroke-dasharray="${9 + i} ${3 + i * .4}" opacity="${.95 - i * .05}"/>`;
+    }
+    art += `<ellipse cx="200" cy="40" rx="190" ry="60" fill="url(#${id}g)"/>`;
+  } else if (kind === "sala") {
+    art += `<rect x="0" y="0" width="400" height="80" fill="#E8D9CF" opacity=".16"/>`;
+    for (let i = 0; i < 6; i++) art += `<rect x="${12 + i * 66}" y="10" width="56" height="58" fill="#F4E9DF" opacity=".55"/>`;
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) {
+      const w = 64 + r * 10, x = 40 + c * (80 + r * 8) - r * 20, y = 108 + r * 36;
+      art += `<rect x="${x}" y="${y}" width="${w}" height="${16 + r * 3}" rx="3" fill="#C9A877" opacity=".85"/><rect x="${x + 8}" y="${y + 20 + r * 3}" width="12" height="10" rx="2" fill="#2B2324"/><rect x="${x + w - 20}" y="${y + 20 + r * 3}" width="12" height="10" rx="2" fill="#2B2324"/>`;
+    }
+  } else if (kind === "online") {
+    for (let r = 0; r < 2; r++) for (let c = 0; c < 3; c++) {
+      const x = 44 + c * 108, y = 34 + r * 82;
+      art += `<rect x="${x}" y="${y}" width="96" height="70" rx="6" fill="#ffffff" opacity=".08" stroke="#fff" stroke-opacity=".15"/><circle cx="${x + 48}" cy="${y + 28}" r="12" fill="${["#CC141D", "#C9A877", "#5FA9D3"][(r + c) % 3]}" opacity=".85"/><path d="M${x + 26} ${y + 62} a22 18 0 0 1 44 0" fill="${["#CC141D", "#C9A877", "#5FA9D3"][(r + c) % 3]}" opacity=".6"/>`;
+    }
+    art += `<rect x="150" y="196" width="100" height="16" rx="8" fill="#CC141D"/>`;
+  } else {
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 5; c++) {
+      const s = 1 + r * .25, x = 30 + c * 72 * s - r * 40, y = 50 + r * 52;
+      art += `<rect x="${x}" y="${y}" width="${46 * s}" height="${30 * s}" rx="2" fill="#5FA9D3" opacity="${.35 + r * .15}"/><rect x="${x + 18 * s}" y="${y + 30 * s}" width="${10 * s}" height="${6 * s}" fill="#9A8E8F"/>`;
+    }
+  }
+  return `<svg viewBox="0 0 400 225" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient><linearGradient id="${id}s" x1="0" x2="1"><stop offset="0" stop-color="#CC141D"/><stop offset="1" stop-color="#05547F"/></linearGradient><radialGradient id="${id}g"><stop offset="0" stop-color="#FFE9D6" stop-opacity=".22"/><stop offset="1" stop-color="#FFE9D6" stop-opacity="0"/></radialGradient></defs><rect width="400" height="225" fill="url(#${id})"/>${art}</svg>`;
+}
+const KIND_LABEL = { auditorio: "Auditório", sala: "Sala", online: "Online", lab: "Laboratório" };
+
+/* ---------- Dados de exemplo ---------- */
+const EVENTOS = [
+  { t: "Semana da FCI", org: "FCI · Coordenação de Extensão", d: "02/11 a 12/11", st: "Inscrições abertas", stc: "st-brand", ses: 6, ins: 412, vag: 500, k: "auditorio", v: 0, desc: "A semana anual da faculdade: palestras, oficinas e o hackathon de encerramento." },
+  { t: "AI Talks · Novembro", org: "IAM · Centro de IA", d: "19/11", st: "Inscrições abertas", stc: "st-brand", ses: 1, ins: 138, vag: 150, k: "auditorio", v: 1, desc: "O encontro mensal sobre ética, infraestrutura e aplicações de inteligência artificial." },
+  { t: "Expo Mackenzie Liberdade", org: "Campus Liberdade", d: "06/11 a 13/11", st: "Acontecendo", stc: "st-info", ses: 1, ins: 1, vag: 1, k: "sala", v: 2, desc: "Exposição de projetos com networking entre alunos e empresas parceiras." },
+  { t: "Oficina de Git e GitHub", org: "Grupo de estudos DevOps", d: "21/11", st: "Lotado · fila", stc: "st-wait", ses: 1, ins: 40, vag: 40, k: "lab", v: 3, desc: "Fluxo de branches, pull requests e revisão de código, do zero." },
+  { t: "Seminário Internacional de Pesquisa", org: "Laboratório de pesquisa", d: "27/11", st: "Rascunho", stc: "st-off", ses: 2, ins: 0, vag: 300, k: "online", v: 1, desc: "Convidados internacionais apresentam pesquisas em andamento, pelo Teams." },
+  { t: "Hackathon 2026", org: "FCI", d: "01/10 a 01/11", st: "Encerrado", stc: "st-off", ses: 2, ins: 96, vag: 120, k: "lab", v: 0, desc: "48 horas de desenvolvimento em equipes, com banca de professores." }
+];
+const LOCAIS = [
+  { n: "Auditório Ruy Barbosa", p: "Prédio 19 · Térreo", c: "Higienópolis", cap: 800, rec: ["Acessibilidade", "Projetor 4K", "Wi-Fi"], st: "Ativo", k: "auditorio", v: 0, prox: "Hoje 19:00 · Abertura Semana da FCI" },
+  { n: "Auditório João Calvino", p: "Prédio 45 · 1º andar", c: "Higienópolis", cap: 150, rec: ["Lousa interativa", "Som"], st: "Ativo", k: "auditorio", v: 1, prox: "19/11 · AI Talks" },
+  { n: "Sala 404", p: "Prédio 31 · 4º andar", c: "Higienópolis", cap: 60, rec: ["Projetor", "Mesas móveis"], st: "Ativo", k: "sala", v: 2, prox: "Sem reservas esta semana" },
+  { n: "Lab. de Computação 3", p: "Prédio 31 · 2º andar", c: "Higienópolis", cap: 40, rec: ["40 PCs", "Wi-Fi"], st: "Ativo", k: "lab", v: 3, prox: "21/11 · Oficina de Git" },
+  { n: "Sala Teams · FCI", p: "Online", c: "Microsoft Teams", cap: null, rec: ["Gravação", "Sem limite de vagas"], st: "Ativo", k: "online", v: 1, prox: "27/11 · Seminário Internacional" },
+  { n: "Anfiteatro Mackenzista", p: "Prédio 30", c: "Higienópolis", cap: 300, rec: ["Previsão de volta: mar/2027"], st: "Em manutenção", k: "auditorio", v: 2, prox: "Indisponível para reservas" }
+];
+const PESSOAS = [
+  ["Ana Silva Oliveira", "32145678", "Aluno · CC", "10/11 14:02", "Confirmada", "st-ok", ""],
+  ["Carlos Mendes", "41258963", "Professor", "12/11 09:15", "Fila · 1º", "st-wait", "b"],
+  ["Mariana Costa", "EXT-0042", "Externo", "05/11 18:40", "Cancelada", "st-off", "y"],
+  ["João Pedro Lima", "32219877", "Aluno · SI", "11/11 10:21", "Confirmada", "st-ok", "g"],
+  ["Beatriz Rocha", "32300451", "Aluno · EaD", "11/11 22:03", "Confirmada", "st-ok", ""],
+  ["Rafael Souza", "32188004", "Aluno · Eng.", "12/11 08:47", "Fila · 2º", "st-wait", "b"],
+  ["Larissa Nunes", "32077120", "Aluno · FAU", "09/11 16:30", "Presente", "st-info", "g"]
+];
+
+/* ---------- Pedaços ---------- */
+const I = (id, s = 16) => `<svg width="${s}" height="${s}" aria-hidden="true"><use href="#${id}"/></svg>`;
+function occ(ins, vag) {
+  const p = vag ? Math.round(ins / vag * 100) : 0;
+  const cls = p >= 100 ? "full" : p >= 85 ? "hi" : "";
+  return `<div class="occ"><div class="occ-t"><span>${p}% ocupado</span><b>${ins}/${vag}</b></div><div class="bar"><i class="${cls}" style="width:${Math.min(p, 100)}%"></i></div></div>`;
+}
+function kpi(label, val, sub, icon) { return `<div class="kpi"><div class="kpi-top"><span>${label}</span><span class="kpi-ic">${I(icon, 18)}</span></div><strong>${val}</strong><small>${sub}</small></div>`; }
+function head(crumbs, title, sub, actions) {
+  return `<div class="crumbs">${crumbs.map(c => `<span>${c}</span>`).join("<span>›</span>")}</div><div class="phead"><div><h1>${title}</h1>${sub ? `<p>${sub}</p>` : ""}</div><div class="actions">${actions || ""}</div></div>`;
+}
+function eventCard(e) {
+  return `<article class="card${e.st === "Encerrado" ? " dim" : ""}"><div class="cover">${cover(e.k, e.v)}<span class="st on-img ${e.stc === "st-brand" ? "st-ok" : e.stc}">${e.st}</span><span class="kind">${KIND_LABEL[e.k]}</span></div>
+  <div class="card-b"><span class="eyebrow">${e.org}</span><h3>${e.t}</h3><p class="desc">${e.desc}</p>
+  <ul class="facts"><li>${I("i-cal")}<span class="mono">${e.d}</span></li><li>${I("i-list")}${e.ses} ${e.ses > 1 ? "sessões" : "sessão"}</li></ul>${occ(e.ins, e.vag)}</div>
+  <div class="card-f"><button class="linkbtn" type="button" data-go="inscricoes">${I("i-users")}Inscrições</button><span><button class="mini" type="button" aria-label="Editar">${I("i-edit")}</button><button class="mini" type="button" aria-label="Mais ações">${I("i-dots")}</button></span></div></article>`;
+}
+
+/* ---------- Telas ---------- */
+const VIEWS = {
+  visao: { label: "Visão geral", icon: "i-grid", group: "Gerenciar", render() {
+    const rows = EVENTOS.slice(0, 5).map(e => `<tr><td><div class="who"><div class="thumb">${cover(e.k, e.v)}</div><div><b>${e.t}</b><small>${e.org}</small></div></div></td><td class="mono">${e.d}</td><td>${occ(e.ins, e.vag)}</td><td><span class="st ${e.stc}">${e.st}</span></td><td class="num"><button class="mini" type="button" aria-label="Mais ações">${I("i-dots")}</button></td></tr>`).join("");
+    return head(["Gestão", "Visão geral"], "Bom dia, Henrique", "Quinta, 5 de novembro · 3 sessões acontecem hoje", `<button class="btn btn-s" type="button">${I("i-down")}Exportar relatório</button><button class="btn btn-p" type="button" data-go="novo">${I("i-plus")}Novo evento</button>`) +
+    `<div class="kpis">${kpi("Eventos ativos", "4", `<span class="up">+1</span> esta semana`, "i-cal")}${kpi("Inscrições confirmadas", "1.458", "no semestre", "i-users")}${kpi("Ocupação média", "82%", "das sessões abertas", "i-seat")}${kpi("Na fila de espera", "42", "em 3 sessões lotadas", "i-hour")}</div>
+    <div class="cols"><section class="panel"><div class="panel-h"><h2>Próximos eventos</h2><button class="btn btn-g" type="button" data-go="eventos">Ver todos ›</button></div><div class="tw"><table><thead><tr><th>Evento</th><th>Período</th><th>Ocupação</th><th>Situação</th><th></th></tr></thead><tbody>${rows}</tbody></table></div></section>
+    <section class="panel"><div class="panel-h"><h2>Hoje</h2><span class="st st-info">3 sessões</span></div><div class="panel-b today">
+      <div class="today-i"><div class="thumb">${cover("auditorio", 0)}</div><div><b>Abertura · Semana da FCI</b><small><span class="mono">19:00</span> · Auditório Ruy Barbosa</small></div></div>
+      <div class="today-i"><div class="thumb">${cover("sala", 2)}</div><div><b>Palestra de abertura · Expo</b><small><span class="mono">14:30</span> · Sala #1 Liberdade</small></div></div>
+      <div class="today-i"><div class="thumb">${cover("lab", 3)}</div><div><b>Oficina de Python</b><small><span class="mono">16:00</span> · Lab. de Computação 3</small></div></div>
+      <button class="btn btn-s" type="button" style="justify-content:center">${I("i-door")}Abrir Porta do evento</button></div></section></div>`;
+  } },
+  eventos: { label: "Eventos", icon: "i-cal", group: "Gerenciar", count: 6, render() {
+    return head(["Gestão", "Eventos"], "Eventos", "Tudo o que a FCI tem programado, do rascunho ao encerrado.", `<button class="btn btn-p" type="button" data-go="novo">${I("i-plus")}Novo evento</button>`) +
+    `<div class="toolbar"><label class="search">${I("i-search")}<input id="q-ev" type="search" placeholder="Buscar por título ou organizador"></label>
+    <div class="chips" role="group" aria-label="Filtrar por situação"><button class="chip" aria-pressed="true" type="button">Todos<span class="n">6</span></button><button class="chip" type="button">Abertos<span class="n">2</span></button><button class="chip" type="button">Acontecendo<span class="n">1</span></button><button class="chip" type="button">Lotados<span class="n">1</span></button><button class="chip" type="button">Rascunhos<span class="n">1</span></button><button class="chip" type="button">Encerrados<span class="n">1</span></button></div>
+    <div class="seg" role="group" aria-label="Visualização"><button type="button" aria-pressed="true" aria-label="Cards">${I("i-grid")}</button><button type="button" aria-label="Lista">${I("i-list")}</button></div></div>
+    <div class="grid">${EVENTOS.map(eventCard).join("")}</div>`;
+  } },
+  novo: { label: "Novo evento", icon: "i-plus", hidden: true, render() {
+    const sel = state.cover;
+    return head(["Gestão", "Eventos", "Novo evento"], "Novo evento", "Preencha os dados, escolha uma capa e adicione as sessões. Você pode salvar como rascunho e publicar depois.", `<button class="btn btn-s" type="button" data-go="eventos">Cancelar</button><button class="btn btn-s" type="button">Salvar rascunho</button><button class="btn btn-p" type="button">Publicar evento</button>`) +
+    `<div class="form-grid"><div style="display:grid;gap:18px;min-width:0">
+      <section class="fsec"><div class="fsec-h"><span class="step">1</span><div><h2>Informações principais</h2><p>O que aparece no catálogo para os alunos.</p></div></div><div class="fsec-b">
+        <div class="field"><label for="f-tit">Título do evento <i>*</i></label><input id="f-tit" value="${state.form.t}" maxlength="200" placeholder="Ex.: Semana da FCI 2026"></div>
+        <div class="row2"><div class="field"><label for="f-org">Organizado por</label><select id="f-org"><option>FCI · Coordenação de Extensão</option><option>IAM · Centro de IA</option><option>Laboratório de pesquisa</option></select></div><div class="field"><label for="f-pub">Público</label><select id="f-pub"><option>Todos os alunos</option><option>Somente FCI</option><option>Aberto ao público externo</option></select></div></div>
+        <div class="field"><label for="f-desc">Descrição</label><textarea id="f-desc" maxlength="600" placeholder="Para quem é, o que a pessoa vai aprender, se dá certificado e horas complementares.">${state.form.d}</textarea><span class="counter" id="f-count">${state.form.d.length}/600</span></div>
+        <div class="row2"><div class="field"><label for="f-ini">Início <i>*</i></label><input id="f-ini" type="date" value="2026-11-24"></div><div class="field"><label for="f-fim">Fim <i>*</i></label><input id="f-fim" type="date" value="2026-11-28"></div><div class="field"><label for="f-h">Horas complementares</label><input id="f-h" type="number" min="0" value="10"><span class="hint">Usado no certificado e no AC/APO.</span></div></div>
+      </div></section>
+      <section class="fsec"><div class="fsec-h"><span class="step">2</span><div><h2>Capa</h2><p>Foto do evento ou do local. Sem foto, usamos uma ilustração do tipo de espaço.</p></div></div><div class="fsec-b">
+        <label class="drop" id="drop">${I("i-img", 28)}<span><b style="color:var(--red)">Enviar uma foto</b> ou arraste aqui</span><span style="font-size:12px">JPG ou PNG, horizontal (16:9), até 5 MB</span><input id="f-img" type="file" accept="image/*"></label>
+        <div><div class="preview-label" style="margin-bottom:8px">Ou use uma capa padrão</div><div class="covers">${["auditorio", "sala", "lab", "online"].map((k, i) => `<button type="button" data-cover="${k}" aria-pressed="${!state.photo && sel === k}">${cover(k, i)}<span>${KIND_LABEL[k]}</span></button>`).join("")}</div></div>
+      </div></section>
+      <section class="fsec"><div class="fsec-h"><span class="step">3</span><div><h2>Sessões</h2><p>Cada sessão tem horário, local e vagas próprios. O sistema avisa se o local já estiver ocupado.</p></div></div><div class="fsec-b"><div class="sess">
+        <div class="sess-i"><div class="when">24/11<small>19:00–21:00</small></div><div><b>Abertura: o futuro da computação</b><br><small>Palestra · Auditório Ruy Barbosa · 800 vagas</small></div><span class="st st-ok">Local livre</span></div>
+        <div class="sess-i"><div class="when">25/11<small>14:00–17:00</small></div><div><b>Oficina de Python para dados</b><br><small>Oficina · Lab. de Computação 3 · 40 vagas</small></div><span class="st st-wait">Conflito às 16:00</span></div>
+        <div class="sess-i"><div class="when">26/11<small>10:00–11:30</small></div><div><b>Painel com egressos</b><br><small>Seminário · Sala Teams · sem limite</small></div><span class="st st-ok">Online</span></div>
+        <button class="add" type="button">+ Adicionar sessão</button></div></div></section>
+    </div>
+    <aside class="sticky"><span class="preview-label">Prévia no catálogo</span><div id="preview">${previewCard()}</div>
+      <div class="panel panel-b"><span class="preview-label">Antes de publicar</span><ul class="checklist" style="margin-top:8px"><li class="ok">${I("i-check")}Título e datas</li><li class="${state.form.d.length > 40 ? "ok" : ""}" id="ck-desc">${I("i-check")}Descrição com mais de 40 caracteres</li><li class="ok">${I("i-check")}Capa definida</li><li>${I("i-check")}Resolver 1 conflito de horário</li></ul></div></aside></div>`;
+  } },
+  inscricoes: { label: "Inscrições", icon: "i-users", group: "Gerenciar", render() {
+    const rows = PESSOAS.map(p => `<tr><td><div class="who"><span class="av sm ${p[6]}">${p[0].split(" ").map(x => x[0]).slice(0, 2).join("")}</span><div><b>${p[0]}</b></div></div></td><td class="mono">${p[1]}</td><td>${p[2]}</td><td class="mono">${p[3]}</td><td><span class="st ${p[5]}">${p[4]}</span></td><td class="num"><button class="mini" type="button" aria-label="Ações para ${p[0]}">${I("i-dots")}</button></td></tr>`).join("");
+    return head(["Gestão", "Eventos", "Semana da FCI", "Inscrições"], "Inscrições · Semana da FCI", "6 sessões · 02/11 a 12/11 · Auditório Ruy Barbosa e outros", `<button class="btn btn-s" type="button">${I("i-down")}Lista de presença (AC/APO)</button><button class="btn btn-s" type="button">${I("i-down")}Exportar CSV</button>`) +
+    `<div class="kpis">${kpi("Vagas", "500", "somando as 6 sessões", "i-seat")}${kpi("Confirmadas", "412", "82% das vagas", "i-users")}${kpi("Fila de espera", "42", "promoção automática ativa", "i-hour")}${kpi("Presenças", "0", "o check-in abre no início", "i-check")}</div>
+    <section class="panel"><div class="panel-h"><div class="toolbar" style="flex:1"><label class="search" style="background:var(--ground)">${I("i-search")}<input id="q-pes" type="search" placeholder="Buscar por nome ou TIA"></label><select class="select" aria-label="Sessão"><option>Todas as sessões</option><option>Abertura</option><option>Oficina de Python</option></select><select class="select" aria-label="Situação"><option>Todas as situações</option><option>Confirmadas</option><option>Fila</option><option>Canceladas</option></select><select class="select" aria-label="Vínculo"><option>Todos os vínculos</option><option>Alunos</option><option>Professores</option><option>Externos</option></select></div></div>
+    <div class="tw"><table><thead><tr><th>Participante</th><th>TIA / ID</th><th>Vínculo</th><th>Inscrição</th><th>Situação</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="pager"><span>Mostrando 1–7 de 454</span><div class="pages"><button type="button" aria-label="Anterior">‹</button><button type="button" aria-current="true">1</button><button type="button">2</button><button type="button">3</button><button type="button" aria-label="Próxima">›</button></div></div></section>`;
+  } },
+  locais: { label: "Locais", icon: "i-pin", group: "Gerenciar", count: 6, render() {
+    const cards = LOCAIS.map(l => {
+      const off = l.st !== "Ativo";
+      return `<article class="card${off ? " dim" : ""}"><div class="cover">${cover(l.k, l.v)}<span class="st on-img ${off ? "st-off" : "st-ok"}">${l.st}</span><span class="kind">${KIND_LABEL[l.k]}</span></div>
+      <div class="card-b"><span class="eyebrow">${l.c}</span><h3>${l.n}</h3><ul class="facts"><li>${I("i-seat")}${l.cap ? `<span><b class="mono" style="color:var(--ink)">${l.cap}</b> lugares</span>` : "Sem limite de vagas"}</li><li>${I("i-pin")}${l.p}</li><li>${I("i-clock")}${l.prox}</li></ul><div class="tags">${l.rec.map(r => `<span class="tag">${r}</span>`).join("")}</div></div>
+      <div class="card-f"><button class="linkbtn" type="button">${I("i-edit")}Editar</button><button class="linkbtn" type="button" style="color:var(--ink-2)">${I("i-cal")}Agenda</button></div></article>`;
+    }).join("");
+    return head(["Gestão", "Locais"], "Locais", "Auditórios, salas e espaços online onde as sessões acontecem.", `<button class="btn btn-p" type="button">${I("i-plus")}Novo local</button>`) +
+    `<div class="toolbar"><div class="chips" role="group" aria-label="Nível"><button class="chip" type="button">Campus<span class="n">3</span></button><button class="chip" type="button">Prédios<span class="n">8</span></button><button class="chip" aria-pressed="true" type="button">Espaços<span class="n">6</span></button></div><select class="select" aria-label="Campus"><option>Todos os campus</option><option>Higienópolis</option><option>Liberdade</option></select><select class="select" aria-label="Tipo"><option>Todos os tipos</option><option>Auditório</option><option>Sala</option><option>Laboratório</option><option>Online</option></select><div class="seg" role="group" aria-label="Visualização"><button type="button" aria-pressed="true" aria-label="Cards">${I("i-grid")}</button><button type="button" aria-label="Lista">${I("i-list")}</button></div></div>
+    <div class="grid">${cards}</div>`;
+  } },
+  catalogo: { label: "Catálogo (aluno)", icon: "i-search", group: "Ver como aluno", render() {
+    return `<div class="hero">${cover("auditorio", 0)}<div class="hero-c"><span class="eyebrow">Em destaque · 24 a 28 de novembro</span><h2>Semana da FCI 2026</h2><p>Cinco dias de palestras, oficinas e hackathon. Vale 10 horas complementares.</p><button class="btn btn-p" type="button">Ver programação</button></div></div>
+    <div class="toolbar"><label class="search">${I("i-search")}<input id="q-cat" type="search" placeholder="Buscar atividades"></label><div class="chips" role="group" aria-label="Tipo"><button class="chip" aria-pressed="true" type="button">Tudo</button><button class="chip" type="button">Palestras</button><button class="chip" type="button">Oficinas</button><button class="chip" type="button">Hackathons</button><button class="chip" type="button">Online</button><button class="chip" type="button">Com vagas</button></div></div>
+    <div class="grid">${EVENTOS.filter(e => e.st !== "Rascunho" && e.st !== "Encerrado").map(e => {
+      const full = e.ins >= e.vag;
+      return `<article class="card"><div class="cover">${cover(e.k, e.v)}<span class="st on-img ${full ? "st-wait" : "st-ok"}">${full ? "Lotado · fila aberta" : "Inscrições abertas"}</span></div><div class="card-b"><span class="eyebrow">${e.org}</span><h3>${e.t}</h3><ul class="facts"><li>${I("i-cal")}<span class="mono">${e.d}</span></li><li>${I("i-pin")}${e.k === "online" ? "Online · Teams" : "Campus Higienópolis"}</li></ul></div><div class="card-f"><span style="font-size:13px;color:var(--ink-2)">${full ? `<b class="mono" style="color:var(--wait)">3º</b> na fila se entrar agora` : `<b class="mono" style="color:var(--ink)">${e.vag - e.ins}</b> vagas`}</span><button class="btn ${full ? "btn-s" : "btn-p"}" type="button">${full ? "Entrar na fila" : "Ver detalhes"}</button></div></article>`;
+    }).join("")}</div>`;
+  } },
+  backend: { label: "O que muda no back-end", icon: "i-gear", group: "Para o grupo", render() {
+    return head(["Para o grupo"], "O que as imagens pedem do back-end", "Hoje nenhuma tabela guarda imagem. Para as capas funcionarem com fotos reais, o back-end precisa de pouca coisa.", "") +
+    `<div class="be"><h2>Mudança mínima (recomendada para começar)</h2><ul>
+      <li>Nova coluna <code>imagem_url</code> (texto, até 500) em <code>evento</code> e em <code>espaco</code>, numa migração <code>V4__imagens.sql</code>.</li>
+      <li>O campo entra em <code>EventoRequest/Response</code> e <code>EspacoRequest/Response</code>. Se vier vazio, o front mostra a capa ilustrada do tipo de espaço.</li>
+      <li>Upload: os arquivos ficam no <b>Supabase Storage</b> (o banco já está no Supabase), num bucket público <code>capas</code>. A API só guarda o endereço.</li></ul></div>
+    <div class="be"><h2>Outros dados que as telas novas mostram e o back-end ainda não tem</h2><ul>
+      <li><b>Organizador do evento</b> (FCI, IAM, laboratório): hoje o evento não tem esse campo.</li>
+      <li><b>Horas complementares</b> por evento ou sessão: base do certificado e do AC/APO.</li>
+      <li><b>Situação "rascunho"</b>: hoje o evento nasce ABERTO. A tela propõe salvar antes de publicar.</li>
+      <li><b>TIA e vínculo</b> (aluno, professor, externo) na lista de inscritos: o usuário hoje só tem nome, e-mail e papel.</li>
+      <li><b>Presença</b>: o indicador de presenças depende do check-in, que é escopo da próxima sprint.</li></ul></div>
+    <p class="note">Nada disso é obrigatório para a primeira versão: as telas funcionam com o que a API já entrega, e cada campo novo pode entrar aos poucos.</p>`;
+  } }
+};
+
+/* ---------- Estado e render ---------- */
+const state = { view: "visao", cover: "auditorio", photo: null, form: { t: "Semana da FCI 2026", d: "Cinco dias de palestras, oficinas e hackathon sobre o futuro da computação. Vale certificado e 10 horas complementares." } };
+function previewCard() {
+  const img = state.photo ? `<img src="${state.photo}" alt="">` : cover(state.cover, 0);
+  return `<article class="card"><div class="cover">${img}<span class="st on-img st-ok">Inscrições abertas</span></div><div class="card-b"><span class="eyebrow">FCI · Coordenação de Extensão</span><h3>${esc(state.form.t) || "Título do evento"}</h3><p class="desc">${esc(state.form.d) || "A descrição aparece aqui."}</p><ul class="facts"><li>${I("i-cal")}<span class="mono">24/11 a 28/11</span></li><li>${I("i-list")}3 sessões</li></ul></div><div class="card-f"><span style="font-size:13px;color:var(--ink-2)"><b class="mono" style="color:var(--ink)">880</b> vagas</span><button class="btn btn-p" type="button">Ver detalhes</button></div></article>`;
+}
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+function renderNav() {
+  const groups = {};
+  Object.entries(VIEWS).forEach(([k, v]) => { if (!v.hidden) (groups[v.group] = groups[v.group] || []).push([k, v]); });
+  document.getElementById("nav").innerHTML = Object.entries(groups).map(([g, items]) => `<div class="nav-label">${g}</div>${items.map(([k, v]) => `<button type="button" data-go="${k}"${state.view === k || (k === "eventos" && state.view === "novo") ? ' aria-current="page"' : ""}>${I(v.icon, 18)}${v.label}${v.count ? `<span class="pill">${v.count}</span>` : ""}</button>`).join("")}`).join("");
+  document.getElementById("views").innerHTML = Object.entries(VIEWS).map(([k, v]) => `<button type="button" data-go="${k}" aria-pressed="${state.view === k}">${v.label}</button>`).join("");
+}
+function render() {
+  uid = 0;
+  document.getElementById("page").innerHTML = VIEWS[state.view].render();
+  renderNav();
+  if (state.view === "novo") wireForm();
+}
+function go(v) { state.view = v; render(); try { location.hash = v; } catch (e) {} document.querySelector(".work").scrollIntoView({ block: "start" }); }
+document.addEventListener("click", e => {
+  const g = e.target.closest("[data-go]"); if (g) { go(g.dataset.go); return; }
+  const c = e.target.closest("[data-cover]"); if (c) { state.cover = c.dataset.cover; state.photo = null; render(); return; }
+  const chip = e.target.closest(".chip"); if (chip) { chip.parentElement.querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", x === chip)); return; }
+  const s = e.target.closest(".seg button"); if (s) { s.parentElement.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === s)); }
+});
+function wireForm() {
+  const upd = () => { document.getElementById("preview").innerHTML = previewCard(); };
+  document.getElementById("f-tit").addEventListener("input", e => { state.form.t = e.target.value; upd(); });
+  document.getElementById("f-desc").addEventListener("input", e => { state.form.d = e.target.value; document.getElementById("f-count").textContent = e.target.value.length + "/600"; document.getElementById("ck-desc").className = e.target.value.length > 40 ? "ok" : ""; upd(); });
+  const drop = document.getElementById("drop"), inp = document.getElementById("f-img");
+  const load = f => { if (!f || !f.type.startsWith("image/")) return; const r = new FileReader(); r.onload = () => { state.photo = r.result; render(); }; r.readAsDataURL(f); };
+  inp.addEventListener("change", () => load(inp.files[0]));
+  drop.addEventListener("dragover", e => { e.preventDefault(); drop.classList.add("over"); });
+  drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+  drop.addEventListener("drop", e => { e.preventDefault(); drop.classList.remove("over"); load(e.dataTransfer.files[0]); });
+}
+document.addEventListener("keydown", e => { if (e.key === "/" && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); document.getElementById("q-global").focus(); } });
+const start = (location.hash || "").slice(1);
+if (VIEWS[start]) state.view = start;
+window.addEventListener("hashchange", () => { const h = location.hash.slice(1); if (VIEWS[h] && h !== state.view) { state.view = h; render(); } });
+render();
+</script>

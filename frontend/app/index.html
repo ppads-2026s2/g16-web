@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Auditório Inteligente</title>
+  <meta name="description" content="Eventos, sessões e inscrições da Faculdade de Computação e Informática do Mackenzie.">
+  <link rel="icon" href="img/simbolo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@500&display=swap">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="simbolo" viewBox="0 0 48 48"><rect width="48" height="48" rx="10" fill="#CC141D"/><circle cx="24" cy="15" r="3.6" fill="#fff"/><path d="M13 23.5a14.5 14.5 0 0 0 22 0" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/><path d="M9.5 29.5a19.5 19.5 0 0 0 29 0" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" opacity=".8"/><path d="M6.5 35.5a24 24 0 0 0 35 0" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" opacity=".6"/></symbol>
+      <symbol id="i-painel" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="6" height="6" rx="1.5"/><rect x="11" y="3" width="6" height="6" rx="1.5"/><rect x="3" y="11" width="6" height="6" rx="1.5"/><rect x="11" y="11" width="6" height="6" rx="1.5"/></g></symbol>
+      <symbol id="i-agenda" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="3" y="4.5" width="14" height="12" rx="2"/><path d="M3 8.5h14M7 3v3M13 3v3"/></g></symbol>
+      <symbol id="i-local" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.7"><path d="M10 17.5s5.5-5 5.5-9.5a5.5 5.5 0 0 0-11 0c0 4.5 5.5 9.5 5.5 9.5z" stroke-linejoin="round"/><circle cx="10" cy="8" r="2"/></g></symbol>
+      <symbol id="i-pessoas" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="8" cy="7" r="3"/><path d="M2.5 16.5a5.5 5.5 0 0 1 11 0"/><path d="M13 4.3a3 3 0 0 1 0 5.4M15 12a5.5 5.5 0 0 1 2.5 4.5"/></g></symbol>
+      <symbol id="i-pessoa" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="10" cy="7" r="3.2"/><path d="M4 17a6 6 0 0 1 12 0"/></g></symbol>
+      <symbol id="i-porta" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M5 17V3.5h10V17"/><path d="M3 17h14"/></g><circle cx="12" cy="10.5" r="1" fill="currentColor"/></symbol>
+      <symbol id="i-busca" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="9" r="5.5"/><path d="M13.2 13.2L17 17"/></g></symbol>
+      <symbol id="i-ingresso" viewBox="0 0 20 20"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h11A1.5 1.5 0 0 1 17 6.5V8a2 2 0 0 0 0 4v1.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 3 13.5V12a2 2 0 0 0 0-4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+      <symbol id="i-sino" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 14V9a5 5 0 0 1 10 0v5l1.5 1.5h-13z"/><path d="M8.5 17.5a1.7 1.7 0 0 0 3 0"/></g></symbol>
+      <symbol id="i-mais" viewBox="0 0 20 20"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+      <symbol id="i-lapis" viewBox="0 0 20 20"><path d="M4 16l1-4 8-8 3 3-8 8zM11.5 5.5l3 3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+      <symbol id="i-lixo" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 6h12M8 6V4h4v2M6 6l1 10h6l1-10"/></g></symbol>
+      <symbol id="i-relogio" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="M10 6v4l2.5 2"/></g></symbol>
+      <symbol id="i-cadeira" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M5 10V6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v4"/><path d="M3 10h14v3H3zM5 13v3M15 13v3"/></g></symbol>
+      <symbol id="i-ampulheta" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M6 3h8M6 17h8M7 3c0 4 6 4 6 7s-6 3-6 7M13 3c0 4-6 4-6 7s6 3 6 7"/></g></symbol>
+      <symbol id="i-imagem" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="2.5" y="4" width="15" height="12" rx="2"/><circle cx="7" cy="8.5" r="1.5"/><path d="M3 14l4.5-4 3.5 3 2.5-2 4 3.5"/></g></symbol>
+      <symbol id="i-baixar" viewBox="0 0 20 20"><path d="M10 3v10M6 9l4 4 4-4M4 17h12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-sair" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4H4.5v12H8M12 6.5L15.5 10 12 13.5M15.5 10H7.5"/></g></symbol>
+      <symbol id="i-chave" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="7" cy="10" r="3.5"/><path d="M10.5 10H17M14.5 10v2.5M17 10v2"/></g></symbol>
+      <symbol id="i-seta" viewBox="0 0 20 20"><path d="M12 5l-5 5 5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-alerta" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="M10 6.5v4"/></g><circle cx="10" cy="13.5" r="1" fill="currentColor"/></symbol>
+      <symbol id="i-microsoft" viewBox="0 0 20 20"><rect x="2" y="2" width="7.5" height="7.5" fill="#F25022"/><rect x="10.5" y="2" width="7.5" height="7.5" fill="#7FBA00"/><rect x="2" y="10.5" width="7.5" height="7.5" fill="#00A4EF"/><rect x="10.5" y="10.5" width="7.5" height="7.5" fill="#FFB900"/></symbol>
+    </defs>
+  </svg>
+
+  <div id="toast-area" class="toast-area" aria-live="polite"></div>
+
+  <!-- Login -->
+  <div id="tela-login" class="tela-login" hidden>
+    <aside class="login-lado" aria-hidden="true">
+      <svg class="login-arcos" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">
+        <circle cx="200" cy="70" r="9" fill="#fff" opacity=".9"/>
+        <path d="M120 120 Q200 190 280 120" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" opacity=".55"/>
+        <path d="M80 160 Q200 250 320 160" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" opacity=".35"/>
+        <path d="M40 200 Q200 310 360 200" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" opacity=".2"/>
+      </svg>
+      <div class="login-lado-texto">
+        <span>Faculdade de Computação e Informática</span>
+        <strong>Palestras, oficinas e semanas acadêmicas da FCI.</strong>
+      </div>
+    </aside>
+    <main class="login-form-area">
+      <div class="login-caixa">
+        <div class="marca">
+          <svg width="40" height="40" aria-hidden="true"><use href="#simbolo"/></svg>
+          <div><strong>Auditório Inteligente</strong><span>Mackenzie · FCI</span></div>
+        </div>
+
+        <div class="abas" role="tablist">
+          <button class="aba" type="button" role="tab" aria-selected="true" data-login-aba="entrar">Entrar</button>
+          <button class="aba" type="button" role="tab" aria-selected="false" data-login-aba="cadastro">Criar conta</button>
+        </div>
+
+        <form id="form-login" class="login-form" novalidate>
+          <label class="campo" for="login-email">E-mail<input id="login-email" name="email" type="email" autocomplete="username" required></label>
+          <label class="campo" for="login-senha">Senha<input id="login-senha" name="senha" type="password" autocomplete="current-password" required></label>
+          <button class="btn btn-primary btn-block" type="submit">Entrar</button>
+        </form>
+
+        <form id="form-cadastro" class="login-form" novalidate hidden>
+          <label class="campo" for="cad-nome">Nome completo<input id="cad-nome" name="nome" maxlength="150" autocomplete="name" required></label>
+          <label class="campo" for="cad-email">E-mail<input id="cad-email" name="email" type="email" autocomplete="email" required></label>
+          <label class="campo" for="cad-senha">Senha<input id="cad-senha" name="senha" type="password" minlength="6" autocomplete="new-password" required><span class="campo-dica">Pelo menos 6 caracteres.</span></label>
+          <button class="btn btn-primary btn-block" type="submit">Criar conta</button>
+          <p class="texto-ajuda">Toda conta nova entra como participante. Organizadores mudam o papel depois, se precisar.</p>
+        </form>
+
+        <div id="bloco-microsoft" hidden>
+          <div class="divisor"><span>ou</span></div>
+          <a id="btn-microsoft" class="btn btn-secondary btn-block" href="#"><svg width="16" height="16" aria-hidden="true"><use href="#i-microsoft"/></svg>Entrar com Microsoft</a>
+        </div>
+
+        <p class="aviso-servidor" id="aviso-servidor" hidden>O servidor estava em repouso e está ligando. Isso leva até um minuto na primeira vez.</p>
+      </div>
+    </main>
+  </div>
+
+  <!-- Sistema -->
+  <div id="app" class="app-shell" hidden>
+    <aside class="menu-lateral" id="menu-lateral" hidden>
+      <div class="menu-lateral-topo">
+        <svg width="34" height="34" aria-hidden="true"><use href="#simbolo"/></svg>
+        <div><strong>Auditório Inteligente</strong><span class="texto-ajuda">Mackenzie · FCI</span></div>
+      </div>
+      <nav id="menu-itens" aria-label="Menu principal"></nav>
+    </aside>
+
+    <div class="area-trabalho">
+      <header class="topo">
+        <a class="marca marca-topo" href="#" id="marca-topo">
+          <svg width="30" height="30" aria-hidden="true"><use href="#simbolo"/></svg>
+          <strong>Auditório Inteligente</strong>
+        </a>
+        <nav class="topo-nav" id="topo-nav" aria-label="Menu principal" hidden></nav>
+        <div class="topo-espaco"></div>
+        <a class="btn-icon sino" href="#avisos" id="btn-sino" aria-label="Avisos">
+          <svg width="20" height="20" aria-hidden="true"><use href="#i-sino"/></svg>
+          <span class="sino-contador" id="sino-contador" hidden></span>
+        </a>
+        <div class="conta">
+          <button class="conta-botao" type="button" id="conta-botao" aria-haspopup="menu" aria-expanded="false">
+            <span class="avatar avatar-sm" id="conta-iniciais"></span>
+            <span class="conta-nome"><b id="conta-nome"></b><small id="conta-papel"></small></span>
+          </button>
+          <div class="conta-menu" id="conta-menu" role="menu" hidden>
+            <button type="button" role="menuitem" id="btn-trocar-senha"><svg width="16" height="16" aria-hidden="true"><use href="#i-chave"/></svg>Trocar senha</button>
+            <button type="button" role="menuitem" id="btn-sair"><svg width="16" height="16" aria-hidden="true"><use href="#i-sair"/></svg>Sair</button>
+          </div>
+        </div>
+      </header>
+      <main class="pagina" id="pagina" tabindex="-1"></main>
+    </div>
+  </div>
+
+  <dialog class="modal" id="modal"></dialog>
+
+  <script src="js/capas.js"></script>
+  <script src="js/base.js"></script>
+  <script src="js/telas/participante.js"></script>
+  <script src="js/telas/gestao.js"></script>
+  <script src="js/telas/locais.js"></script>
+  <script src="js/inicio.js"></script>
+</body>
+</html>

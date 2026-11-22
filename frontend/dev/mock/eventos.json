@@ -1,0 +1,4 @@
+[{"id":1,"titulo":"Semana da FCI 2026","descricao":"Cinco dias de palestras, oficinas e hackathon sobre computação.","dataInicio":"2026-11-24","dataFim":"2026-11-28","status":"ABERTO","statusExibicao":"ABERTO","organizadorId":1,"organizadorNome":"Faculdade de Computação e Informática"},
+{"id":2,"titulo":"AI Talks · Novembro","descricao":"Encontro mensal sobre ética e aplicações de IA.","dataInicio":"2026-11-19","dataFim":"2026-11-19","status":"ABERTO","statusExibicao":"ABERTO","organizadorId":3,"organizadorNome":"Centro Mackenzie de Inteligência Artificial"},
+{"id":3,"titulo":"Hackathon 2026","descricao":"48 horas em equipes.","dataInicio":"2026-10-01","dataFim":"2026-10-02","status":"ABERTO","statusExibicao":"ENCERRADO"},
+{"id":4,"titulo":"Workshop de Kotlin","descricao":"","dataInicio":"2026-11-10","dataFim":"2026-11-10","status":"CANCELADO","statusExibicao":"CANCELADO","motivoCancelamento":"Palestrante indisponível."}]

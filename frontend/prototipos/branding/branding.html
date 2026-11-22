@@ -1,0 +1,389 @@
+<title>Marca Auditório Inteligente</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@500&display=swap">
+<style>
+/* Layout: guia de marca em coluna única; cada seção = uma decisão, com a evidência do site ao lado. */
+:root {
+  --mack-red: #CC141D;      /* vermelho institucional (site: cabeçalho, botões) */
+  --wine: #9B0B2A;          /* vinho do Portal do Aluno: hover, títulos de destaque */
+  --mack-blue: #05547F;     /* azul institucional (site: barra superior) */
+  --gold: #9E7D4A;          /* dourado (site: detalhes) */
+  --ink: #2B2324;           /* texto, cinza quente puxado para o vermelho */
+  --ink-2: #6B5F60;
+  --line: #E8DFDF;
+  --surface: #FFFFFF;
+  --ground: #FAF7F7;
+  --tint: #FBEDEE;
+  --on-red: #FFFFFF;
+  --ok: #1E7A3C; --ok-bg: #E3F3E8;
+  --wait: #8A5A00; --wait-bg: #FBF0D9;
+  --info: #05547F; --info-bg: #E2EEF5;
+  --off: #5E5657; --off-bg: #EFEBEB;
+  --display: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --ui: Roboto, "Segoe UI", Helvetica, Arial, sans-serif;
+  --data: "Roboto Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --mack-red: #E8424A; --wine: #F07A7F; --mack-blue: #5FA9D3; --gold: #C9A877;
+    --ink: #F2ECEC; --ink-2: #B5A9AA; --line: #3A2F30; --surface: #1F1819; --ground: #161112; --tint: #2E1A1C; --on-red: #FFFFFF;
+    --ok: #6FCB8B; --ok-bg: #173323; --wait: #E8B65A; --wait-bg: #36290F; --info: #7DBBE0; --info-bg: #13293A; --off: #B5A9AA; --off-bg: #2C2526;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --mack-red: #E8424A; --wine: #F07A7F; --mack-blue: #5FA9D3; --gold: #C9A877;
+  --ink: #F2ECEC; --ink-2: #B5A9AA; --line: #3A2F30; --surface: #1F1819; --ground: #161112; --tint: #2E1A1C; --on-red: #FFFFFF;
+  --ok: #6FCB8B; --ok-bg: #173323; --wait: #E8B65A; --wait-bg: #36290F; --info: #7DBBE0; --info-bg: #13293A; --off: #B5A9AA; --off-bg: #2C2526;
+  color-scheme: dark;
+}
+body { background: var(--ground); color: var(--ink); font: 400 16px/1.6 var(--ui); -webkit-font-smoothing: antialiased; }
+.wrap { max-width: 980px; margin: 0 auto; padding-block: 40px 80px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 64px; }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; line-height: 1.15; }
+h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); font-weight: 700; }
+h2 { font-size: 1.75rem; font-weight: 700; }
+h3 { font-size: 1.15rem; font-weight: 600; }
+p { margin: 0; max-width: 65ch; }
+.eyebrow { font: 500 12px/1 var(--ui); letter-spacing: .12em; text-transform: uppercase; color: var(--mack-red); }
+.muted { color: var(--ink-2); }
+section { display: grid; gap: 20px; }
+.sec-head { display: grid; gap: 8px; }
+code, .mono { font-family: var(--data); font-size: .85em; }
+
+/* Abertura */
+.hero { display: grid; gap: 24px; padding-bottom: 32px; border-bottom: 1px solid var(--line); }
+.hero-top { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.hero p { font-size: 1.125rem; }
+.meta { display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 14px; color: var(--ink-2); }
+.meta b { color: var(--ink); font-weight: 500; }
+
+/* Evidências */
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 560px; }
+th, td { text-align: left; padding: 12px 16px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-weight: 500; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
+tr:last-child td { border-bottom: none; }
+.chip { display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: -2px; margin-right: 8px; border: 1px solid rgba(0,0,0,.08); }
+
+/* Marca */
+.logo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.logo-tile { min-height: 180px; border-radius: 8px; display: grid; place-items: center; padding: 24px; border: 1px solid var(--line); background: var(--surface); }
+.logo-tile.red { background: var(--mack-red); border-color: var(--mack-red); }
+.logo-tile figcaption { font-size: 13px; color: var(--ink-2); }
+.logo-tile.red figcaption { color: var(--on-red); opacity: .85; }
+figure { margin: 0; display: grid; gap: 16px; justify-items: center; }
+.lockup { display: flex; align-items: center; gap: 12px; }
+.lockup .name { font-family: var(--display); font-weight: 700; font-size: 1.45rem; line-height: 1.05; color: var(--ink); }
+.lockup .endorse { display: block; font: 500 11px/1.4 var(--ui); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); margin-top: 4px; }
+.red .lockup .name, .red .lockup .endorse { color: var(--on-red); }
+.rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+.rule { padding: 16px; border-radius: 8px; background: var(--surface); border: 1px solid var(--line); display: grid; gap: 6px; font-size: 14px; }
+.rule strong { font-weight: 500; }
+
+/* Paleta */
+.palette { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+.sw { border-radius: 8px; overflow: hidden; border: 1px solid var(--line); background: var(--surface); display: grid; grid-template-rows: 96px auto; }
+.sw .fill { position: relative; }
+.sw .fill span { position: absolute; left: 12px; bottom: 10px; font: 500 12px var(--data); }
+.sw .info { padding: 12px; display: grid; gap: 2px; font-size: 13px; }
+.sw .info b { font-weight: 500; font-size: 14px; }
+.ratio { font-family: var(--data); font-size: 12px; color: var(--ink-2); }
+.proportion { display: flex; height: 28px; border-radius: 6px; overflow: hidden; border: 1px solid var(--line); }
+.proportion div { display: grid; place-items: center; font: 500 11px var(--data); }
+
+/* Status */
+.status-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+.status { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 16px; display: grid; gap: 10px; align-content: start; font-size: 14px; }
+.badge { justify-self: start; display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 4px; font: 500 12px/1.3 var(--ui); letter-spacing: .04em; text-transform: uppercase; }
+.badge svg { width: 12px; height: 12px; flex: none; }
+.b-ok { background: var(--ok-bg); color: var(--ok); }
+.b-wait { background: var(--wait-bg); color: var(--wait); }
+.b-info { background: var(--info-bg); color: var(--info); }
+.b-off { background: var(--off-bg); color: var(--off); }
+.b-brand { background: var(--mack-red); color: var(--on-red); }
+.callout { border-left: 3px solid var(--mack-red); padding: 4px 0 4px 16px; }
+
+/* Tipografia */
+.specimens { display: grid; gap: 0; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); overflow: hidden; }
+.spec { display: grid; grid-template-columns: 150px 1fr; gap: 16px; padding: 16px 20px; border-bottom: 1px solid var(--line); align-items: baseline; }
+.spec:last-child { border-bottom: none; }
+.spec .lbl { font: 500 12px/1.4 var(--data); color: var(--ink-2); }
+.spec > div:last-child { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 560px) { .spec { grid-template-columns: 1fr; gap: 4px; } }
+
+/* Voz */
+.voice { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+.pair { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; font-size: 14px; }
+.pair h3 { font-family: var(--ui); font-size: 14px; font-weight: 500; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.pair div { padding: 12px 16px; display: grid; gap: 4px; }
+.pair div + div { border-top: 1px dashed var(--line); }
+.tag { font: 500 11px var(--data); letter-spacing: .06em; text-transform: uppercase; }
+.yes .tag, .tag.yes { color: var(--ok); }
+.no .tag, .tag.no { color: var(--ink-2); }
+.no p { color: var(--ink-2); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--ink-2) 50%, transparent); }
+.principles { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+.principles div { display: grid; gap: 4px; font-size: 14px; }
+.principles b { font-family: var(--display); font-size: 1.1rem; font-weight: 600; }
+
+/* Aplicação */
+.apply { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 720px) { .apply { grid-template-columns: 1fr; } }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 20px; display: grid; gap: 12px; }
+.card .ev { font: 500 11px var(--ui); letter-spacing: .1em; text-transform: uppercase; color: var(--mack-red); }
+.card h3 { font-size: 1.3rem; }
+.card ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: 14px; color: var(--ink-2); }
+.card ul .mono { color: var(--ink); }
+.card .foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-top: 12px; border-top: 1px solid var(--line); }
+.vagas { font-size: 13px; color: var(--ink-2); }
+.vagas b { font-family: var(--data); color: var(--ink); font-weight: 500; }
+.bar { height: 4px; border-radius: 2px; background: var(--line); overflow: hidden; margin-top: 6px; width: 140px; }
+.bar i { display: block; height: 100%; background: var(--mack-red); }
+.btn { font: 500 14px var(--ui); border-radius: 6px; padding: 10px 18px; border: 1px solid transparent; cursor: pointer; }
+.btn-primary { background: var(--mack-red); color: var(--on-red); }
+.btn-primary:hover { background: var(--wine); }
+.btn-secondary { background: transparent; color: var(--mack-red); border-color: var(--mack-red); }
+.btn:focus-visible { outline: 2px solid var(--mack-blue); outline-offset: 2px; }
+.toast { display: flex; gap: 10px; align-items: start; padding: 12px 14px; border-radius: 8px; background: var(--ok-bg); color: var(--ink); font-size: 14px; }
+.toast svg { color: var(--ok); flex: none; margin-top: 3px; }
+.toast.err { background: var(--tint); }
+.toast.err svg { color: var(--mack-red); }
+
+.next { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 24px; display: grid; gap: 12px; }
+.next ol { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+footer { font-size: 13px; color: var(--ink-2); }
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <!-- Símbolo: palco (ponto) e três fileiras de plateia (arcos). Original, não usa o "M" do Mackenzie. -->
+    <symbol id="mark" viewBox="0 0 48 48">
+      <rect width="48" height="48" rx="10" fill="var(--mark-bg, #CC141D)"/>
+      <circle cx="24" cy="15" r="3.6" fill="var(--mark-fg, #fff)"/>
+      <path d="M13 23.5a14.5 14.5 0 0 0 22 0" fill="none" stroke="var(--mark-fg, #fff)" stroke-width="3.2" stroke-linecap="round"/>
+      <path d="M9.5 29.5a19.5 19.5 0 0 0 29 0" fill="none" stroke="var(--mark-fg, #fff)" stroke-width="3.2" stroke-linecap="round" opacity=".8"/>
+      <path d="M6.5 35.5a24 24 0 0 0 35 0" fill="none" stroke="var(--mark-fg, #fff)" stroke-width="3.2" stroke-linecap="round" opacity=".6"/>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 16 16"><path d="M3 8.5l3.2 3L13 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 4.8V8l2.2 1.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-x" viewBox="0 0 16 16"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-dot" viewBox="0 0 16 16"><circle cx="8" cy="8" r="4" fill="currentColor"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 4.8v3.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="8" cy="11.2" r="1" fill="currentColor"/></symbol>
+  </defs>
+</svg>
+
+<div class="wrap">
+
+  <header class="hero">
+    <div class="hero-top">
+      <svg width="56" height="56" aria-hidden="true"><use href="#mark"/></svg>
+      <span class="eyebrow">Guia de marca · versão 0.1 · rascunho do grupo G10</span>
+    </div>
+    <h1>Auditório Inteligente</h1>
+    <p class="muted">Os fundamentos de marca do sistema de eventos da FCI. Como não temos o manual oficial do Mackenzie, tudo aqui parte do que o portal <span class="mono">mackenzie.br</span> e o Portal do Aluno usam de verdade. Esta é a base do design system que vem a seguir.</p>
+    <div class="meta">
+      <span><b>Marca-mãe:</b> Universidade Presbiteriana Mackenzie</span>
+      <span><b>Relação:</b> sub-marca endossada</span>
+      <span><b>Fontes:</b> mackenzie.br e login do Portal do Aluno, nov. 2026</span>
+    </div>
+  </header>
+
+  <section>
+    <div class="sec-head">
+      <span class="eyebrow">1 · O que extraímos do site</span>
+      <h2>O que o Mackenzie já usa</h2>
+      <p class="muted">Valores lidos direto do código do portal. Eles são a nossa referência até alguém conseguir o manual oficial.</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Elemento</th><th>Valor no site</th><th>Onde aparece</th><th>O que fazemos com isso</th></tr></thead>
+        <tbody>
+          <tr><td>Vermelho institucional</td><td class="mono"><span class="chip" style="background:#CC141D"></span>#CC141D</td><td>Faixa do logo, botões, texto dos botões brancos</td><td>Nossa cor de marca e de ação principal</td></tr>
+          <tr><td>Vermelho escuro</td><td class="mono"><span class="chip" style="background:#AA0225"></span>#AA0225 · #B5121A</td><td>Hover de botões, mensagens</td><td>Confirma o uso de um vermelho mais escuro para hover</td></tr>
+          <tr><td>Azul institucional</td><td class="mono"><span class="chip" style="background:#05547F"></span>#05547F</td><td>Barra superior (Aluno, Biblioteca, Eventos)</td><td>Cor de apoio: informação, links, foco do teclado</td></tr>
+          <tr><td>Dourado</td><td class="mono"><span class="chip" style="background:#9E7D4A"></span>#B1905C · #9E7D4A</td><td>Detalhes e destaques</td><td>Uso raro: certificados e conquistas</td></tr>
+          <tr><td>Texto e fundo</td><td class="mono"><span class="chip" style="background:#333"></span>#333333 · #F9F9F9</td><td>Corpo das páginas</td><td>Puxamos os cinzas para um tom levemente quente</td></tr>
+          <tr><td>Tipografia</td><td>Roboto 300–900</td><td>O site inteiro</td><td>Mantemos o Roboto na interface</td></tr>
+          <tr><td>Botões</td><td>Pílula (raio 30px), rótulos em CAIXA ALTA</td><td>"INSCREVA-SE", atalhos do topo</td><td>Caixa alta só em rótulos curtos; raio menor na interface</td></tr>
+          <tr><td>Tom</td><td>"Você elevado à sua máxima potência"</td><td>Banner da página inicial</td><td>Fala direto com a pessoa, usando "você"</td></tr>
+          <tr><td>Vinho do Portal do Aluno</td><td class="mono"><span class="chip" style="background:#9B0B2A"></span>#9B0B2A</td><td>Painel de login do Portal do Aluno (TOTVS)</td><td>Vira o nosso vinho oficial: confirma o tom escuro do Figma</td></tr>
+          <tr><td>Vermelho vivo do botão</td><td class="mono"><span class="chip" style="background:#EA0029"></span>#EA0029</td><td>Botão "Acessar" do Portal do Aluno</td><td>Não adotamos: é forte demais para uma interface que se usa por muito tempo</td></tr>
+          <tr><td>Cinza quente</td><td class="mono"><span class="chip" style="background:#685F61"></span>#685F61</td><td>Ícones dos campos de login</td><td>Confirma os nossos neutros puxados para o vermelho</td></tr>
+          <tr><td>Fotografia</td><td>Alunos reais no campus, luz natural</td><td>Fundo do login do Portal do Aluno</td><td>Nas imagens de eventos: pessoas e espaços reais, nunca banco de imagens genérico</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <span class="eyebrow">2 · Símbolo e assinatura</span>
+      <h2>Um símbolo próprio, endossado pelo Mackenzie</h2>
+      <p class="muted">O símbolo desenha um palco e três fileiras de plateia vistos de cima. Ele não copia o "M" do Mackenzie: a marca da universidade aparece só como endosso, por escrito, na assinatura.</p>
+    </div>
+    <div class="logo-grid">
+      <figure class="logo-tile">
+        <div class="lockup">
+          <svg width="44" height="44" aria-hidden="true"><use href="#mark"/></svg>
+          <div><span class="name">Auditório<br>Inteligente</span><span class="endorse">Mackenzie · FCI</span></div>
+        </div>
+        <figcaption>Assinatura principal, fundo claro</figcaption>
+      </figure>
+      <figure class="logo-tile red" style="--mark-bg:#fff; --mark-fg:#CC141D;">
+        <div class="lockup">
+          <svg width="44" height="44" aria-hidden="true"><use href="#mark"/></svg>
+          <div><span class="name">Auditório<br>Inteligente</span><span class="endorse">Mackenzie · FCI</span></div>
+        </div>
+        <figcaption>Versão negativa, sobre o vermelho</figcaption>
+      </figure>
+      <figure class="logo-tile">
+        <div class="lockup" style="gap:20px">
+          <svg width="48" height="48" aria-hidden="true"><use href="#mark"/></svg>
+          <svg width="32" height="32" aria-hidden="true"><use href="#mark"/></svg>
+          <svg width="16" height="16" aria-hidden="true"><use href="#mark"/></svg>
+        </div>
+        <figcaption>Símbolo sozinho: app, favicon, avatar. Mínimo de 16px</figcaption>
+      </figure>
+    </div>
+    <div class="rules">
+      <div class="rule"><strong>Área de respiro</strong><span class="muted">Deixe em volta da assinatura um espaço igual à metade da altura do símbolo.</span></div>
+      <div class="rule"><strong>Sem misturar logos</strong><span class="muted">Não junte o "M" oficial ao nosso símbolo. Se o logo da universidade precisar aparecer, ele fica no rodapé, separado.</span></div>
+      <div class="rule"><strong>Sem efeitos</strong><span class="muted">Nada de sombra, degradê ou contorno. O símbolo usa só vermelho e branco.</span></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <span class="eyebrow">3 · Paleta</span>
+      <h2>Vermelho para a marca, não para tudo</h2>
+      <p class="muted">O vermelho é forte. Se ele aparecer em todo lugar, deixa de chamar atenção e passa a parecer alerta. Por isso a interface é quase toda neutra, e o vermelho fica para a marca e para a ação principal de cada tela.</p>
+    </div>
+    <div class="palette">
+      <div class="sw"><div class="fill" style="background:var(--mack-red);color:var(--on-red)"><span>#CC141D</span></div><div class="info"><b>Vermelho Mackenzie</b><span class="muted">Marca, botão principal, item ativo</span><span class="ratio">5,7:1 no branco · AA</span></div></div>
+      <div class="sw"><div class="fill" style="background:var(--wine);color:#fff"><span>#9B0B2A</span></div><div class="info"><b>Vinho</b><span class="muted">Hover e pressionado, títulos de destaque. Vem do Portal do Aluno</span><span class="ratio">8,5:1 no branco · AAA</span></div></div>
+      <div class="sw"><div class="fill" style="background:var(--mack-blue);color:#fff"><span>#05547F</span></div><div class="info"><b>Azul institucional</b><span class="muted">Informação, links, anel de foco</span><span class="ratio">7,6:1 no branco · AAA</span></div></div>
+      <div class="sw"><div class="fill" style="background:var(--gold);color:#fff"><span>#9E7D4A</span></div><div class="info"><b>Dourado</b><span class="muted">Certificados e conquistas. Só decoração</span><span class="ratio">3,7:1 · não usar em texto pequeno</span></div></div>
+      <div class="sw"><div class="fill" style="background:var(--ink);color:var(--ground)"><span>#2B2324</span></div><div class="info"><b>Tinta</b><span class="muted">Texto principal, cinza puxado para o vermelho</span><span class="ratio">14,6:1 no branco · AAA</span></div></div>
+      <div class="sw"><div class="fill" style="background:var(--ground);color:var(--ink)"><span>#FAF7F7</span></div><div class="info"><b>Fundo</b><span class="muted">Fundo das páginas; os cards ficam em branco puro</span><span class="ratio">superfície #FFFFFF</span></div></div>
+    </div>
+    <div style="display:grid;gap:8px">
+      <span class="muted" style="font-size:14px">Proporção de uso em uma tela típica</span>
+      <div class="proportion" role="img" aria-label="Neutros 80%, vermelho 10%, azul 6%, status 4%">
+        <div style="flex:80;background:var(--ground);color:var(--ink-2)">neutros 80%</div>
+        <div style="flex:10;background:var(--mack-red);color:var(--on-red)">10%</div>
+        <div style="flex:6;background:var(--mack-blue);color:#fff">6%</div>
+        <div style="flex:4;background:var(--ok-bg);color:var(--ok)">4%</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <span class="eyebrow">4 · A regra do vermelho</span>
+      <h2>Status de inscrição sem confundir com a marca</h2>
+      <p class="muted">Num sistema vermelho, "cancelada" em vermelho parece botão, e o botão parece erro. Por isso cada status tem cor, ícone e texto, e nenhum deles depende só da cor.</p>
+    </div>
+    <div class="status-grid">
+      <div class="status"><span class="badge b-ok"><svg><use href="#i-check"/></svg>Confirmada</span><span class="muted">Verde. A vaga é da pessoa.</span></div>
+      <div class="status"><span class="badge b-wait"><svg><use href="#i-clock"/></svg>Fila · 3º lugar</span><span class="muted">Âmbar. Mostra sempre a posição na fila.</span></div>
+      <div class="status"><span class="badge b-info"><svg><use href="#i-dot"/></svg>Acontecendo agora</span><span class="muted">Azul institucional. Sessão em andamento.</span></div>
+      <div class="status"><span class="badge b-off"><svg><use href="#i-x"/></svg>Cancelada</span><span class="muted">Cinza, não vermelho. Cancelar é um estado, não um erro.</span></div>
+      <div class="status"><span class="badge b-brand">Inscrições abertas</span><span class="muted">Vermelho só aqui: é o convite para agir, como no Figma.</span></div>
+    </div>
+    <p class="callout">Erro de verdade (falha de rede, conflito de horário) usa o vermelho <b>com</b> ícone de alerta e uma frase dizendo o que fazer. Nunca use só o texto vermelho.</p>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <span class="eyebrow">5 · Tipografia</span>
+      <h2>Serifa nos títulos, Roboto no resto</h2>
+      <p class="muted">O Roboto mantém a continuidade com o portal do Mackenzie. Uma serifa nos títulos dá o peso acadêmico de uma instituição de 1870 e tira o sistema da cara de template. Os números de horário e vagas usam fonte mono, para alinhar nas tabelas.</p>
+    </div>
+    <div class="specimens">
+      <div class="spec"><div class="lbl">Título 1<br>Source Serif 4 · 700 · 40px</div><div style="font:700 2.5rem/1.1 var(--display)">Catálogo de eventos</div></div>
+      <div class="spec"><div class="lbl">Título 2<br>Source Serif 4 · 600 · 24px</div><div style="font:600 1.5rem/1.2 var(--display)">Semana da Computação 2026</div></div>
+      <div class="spec"><div class="lbl">Rótulo<br>Roboto · 500 · 12px · caixa alta</div><div class="eyebrow" style="color:var(--ink-2)">Palestra · Presencial</div></div>
+      <div class="spec"><div class="lbl">Texto<br>Roboto · 400 · 16px / 1,6</div><div>Uma conversa sobre como a inteligência artificial está mudando a pesquisa na graduação, com espaço para perguntas no final.</div></div>
+      <div class="spec"><div class="lbl">Interface<br>Roboto · 500 · 14px</div><div style="font:500 14px var(--ui)">Inscrever-me · Entrar na fila · Cancelar inscrição</div></div>
+      <div class="spec"><div class="lbl">Dados<br>Roboto Mono · 500 · 14px</div><div style="font:500 14px var(--data)">12/11 · 19:00–21:00 · 142/150 vagas</div></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <span class="eyebrow">6 · Tom de voz</span>
+      <h2>Como o sistema fala</h2>
+    </div>
+    <div class="principles">
+      <div><b>Direto</b><span class="muted">Fala com "você". O verbo vem primeiro, como no "Inscreva-se" do portal.</span></div>
+      <div><b>Preciso</b><span class="muted">Diz o número, a data e o lugar. "142 de 150 vagas" em vez de "quase lotado".</span></div>
+      <div><b>Acolhedor, sem gírias</b><span class="muted">É a voz da universidade: cordial e sem informalidade forçada.</span></div>
+      <div><b>Útil no erro</b><span class="muted">Diz o que aconteceu e o que fazer agora, sem culpar a pessoa.</span></div>
+    </div>
+    <div class="voice">
+      <div class="pair">
+        <h3>Inscrição feita</h3>
+        <div class="yes"><span class="tag">Assim</span><p>Pronto, sua vaga está garantida. Você recebe um lembrete por e-mail um dia antes.</p></div>
+        <div class="no"><span class="tag">Não assim</span><p>Operação realizada com sucesso!</p></div>
+      </div>
+      <div class="pair">
+        <h3>Sessão lotada</h3>
+        <div class="yes"><span class="tag">Assim</span><p>As vagas acabaram. Entre na fila: se alguém cancelar, a vaga é sua e avisamos por e-mail.</p></div>
+        <div class="no"><span class="tag">Não assim</span><p>Erro 409: capacidade excedida.</p></div>
+      </div>
+      <div class="pair">
+        <h3>Conflito de horário</h3>
+        <div class="yes"><span class="tag">Assim</span><p>Você já está inscrito em "Oficina de Git" nesse horário. Cancele uma das duas para continuar.</p></div>
+        <div class="no"><span class="tag">Não assim</span><p>Não foi possível concluir a ação.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <span class="eyebrow">7 · Aplicação</span>
+      <h2>A marca numa tela real</h2>
+      <p class="muted">Um card do catálogo e as mensagens de retorno, usando só o que foi definido acima. Os dados são de exemplo.</p>
+    </div>
+    <div class="apply">
+      <article class="card">
+        <span class="ev">Semana da Computação 2026 · Palestra</span>
+        <h3>IA na pesquisa de graduação</h3>
+        <ul>
+          <li><span class="mono">12/11 · 19:00–21:00</span></li>
+          <li>Auditório Ruy Barbosa · Prédio 31</li>
+          <li>Com Profa. Helena Duarte</li>
+        </ul>
+        <div class="foot">
+          <div class="vagas"><b>142</b> de <b>150</b> vagas preenchidas<div class="bar"><i style="width:94.6%"></i></div></div>
+          <button class="btn btn-primary" type="button">Inscrever-me</button>
+        </div>
+      </article>
+      <div style="display:grid;gap:12px">
+        <article class="card">
+          <span class="badge b-wait"><svg><use href="#i-clock"/></svg>Fila · 3º lugar</span>
+          <h3>Oficina de Git e GitHub</h3>
+          <div class="foot" style="border-top:none;padding-top:0">
+            <span class="vagas">Lotada · <b>40</b>/<b>40</b></span>
+            <button class="btn btn-secondary" type="button">Sair da fila</button>
+          </div>
+        </article>
+        <div class="toast" role="status"><svg width="16" height="16"><use href="#i-check"/></svg><span>Pronto, sua vaga está garantida.</span></div>
+        <div class="toast err" role="alert"><svg width="16" height="16"><use href="#i-alert"/></svg><span>Você já está inscrito em outra sessão nesse horário. Cancele uma delas para continuar.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="next">
+    <span class="eyebrow">Próximo passo</span>
+    <h2>Do branding para o design system</h2>
+    <ol>
+      <li>Transformar estas decisões em tokens CSS (cores com função, escala de espaço, raios, sombras) para os modos claro e escuro.</li>
+      <li>Desenhar os componentes que o sistema usa: botão, campo, card de sessão, badge de status, tabela, menu lateral, toast, modal de cancelamento.</li>
+      <li>Validar a paleta com o manual oficial do Mackenzie, se o grupo conseguir acesso.</li>
+    </ol>
+  </section>
+
+  <footer>Rascunho de trabalho do grupo G10 (PPADS 2026/2). As cores vêm do portal público mackenzie.br e da tela de login do Portal do Aluno, e não substituem o manual de marca oficial da universidade.</footer>
+</div>

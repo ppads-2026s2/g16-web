@@ -1,0 +1,5 @@
+[{"id":1,"nome":"Auditório Ruy Barbosa","tipo":"FISICO","predioId":1,"predioNome":"Prédio 19","capacidade":800,"recursos":["Projetor 4K","Acessibilidade","Wi-Fi"],"status":"ATIVO","statusExibicao":"ATIVO","observacao":""},
+{"id":2,"nome":"Auditório João Calvino","tipo":"FISICO","predioId":2,"predioNome":"Prédio 45","capacidade":150,"recursos":["Som"],"status":"ATIVO","statusExibicao":"OCUPADO"},
+{"id":3,"nome":"Lab. de Computação 3","tipo":"FISICO","predioId":3,"predioNome":"Prédio 31","capacidade":40,"recursos":["40 computadores"],"status":"ATIVO","statusExibicao":"ATIVO"},
+{"id":4,"nome":"Sala Teams FCI","tipo":"ONLINE","capacidade":null,"plataformaOnline":"Microsoft Teams","linkOnline":"https://teams.microsoft.com","recursos":[],"status":"ATIVO","statusExibicao":"ATIVO"},
+{"id":5,"nome":"Anfiteatro Mackenzista","tipo":"HIBRIDO","predioId":4,"predioNome":"Prédio 30","capacidade":300,"plataformaOnline":"Teams","recursos":[],"status":"INATIVO","statusExibicao":"INATIVO","observacao":"Em reforma até março de 2027."}]
