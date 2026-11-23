@@ -1,465 +1,158 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Auditório Inteligente</title>
-  <link rel="stylesheet" href="css/style.css" />
+  <meta name="description" content="Eventos, sessões e inscrições da Faculdade de Computação e Informática do Mackenzie.">
+  <link rel="icon" href="img/simbolo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@500&display=swap">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
-  <div id="toast-area" class="toast-area"></div>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="simbolo" viewBox="0 0 48 48"><rect width="48" height="48" rx="10" fill="#CC141D"/><circle cx="24" cy="15" r="3.6" fill="#fff"/><path d="M13 23.5a14.5 14.5 0 0 0 22 0" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/><path d="M9.5 29.5a19.5 19.5 0 0 0 29 0" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" opacity=".8"/><path d="M6.5 35.5a24 24 0 0 0 35 0" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" opacity=".6"/></symbol>
+      <symbol id="i-painel" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="6" height="6" rx="1.5"/><rect x="11" y="3" width="6" height="6" rx="1.5"/><rect x="3" y="11" width="6" height="6" rx="1.5"/><rect x="11" y="11" width="6" height="6" rx="1.5"/></g></symbol>
+      <symbol id="i-agenda" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="3" y="4.5" width="14" height="12" rx="2"/><path d="M3 8.5h14M7 3v3M13 3v3"/></g></symbol>
+      <symbol id="i-local" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.7"><path d="M10 17.5s5.5-5 5.5-9.5a5.5 5.5 0 0 0-11 0c0 4.5 5.5 9.5 5.5 9.5z" stroke-linejoin="round"/><circle cx="10" cy="8" r="2"/></g></symbol>
+      <symbol id="i-pessoas" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="8" cy="7" r="3"/><path d="M2.5 16.5a5.5 5.5 0 0 1 11 0"/><path d="M13 4.3a3 3 0 0 1 0 5.4M15 12a5.5 5.5 0 0 1 2.5 4.5"/></g></symbol>
+      <symbol id="i-pessoa" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="10" cy="7" r="3.2"/><path d="M4 17a6 6 0 0 1 12 0"/></g></symbol>
+      <symbol id="i-porta" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M5 17V3.5h10V17"/><path d="M3 17h14"/></g><circle cx="12" cy="10.5" r="1" fill="currentColor"/></symbol>
+      <symbol id="i-busca" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="9" r="5.5"/><path d="M13.2 13.2L17 17"/></g></symbol>
+      <symbol id="i-ingresso" viewBox="0 0 20 20"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h11A1.5 1.5 0 0 1 17 6.5V8a2 2 0 0 0 0 4v1.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 3 13.5V12a2 2 0 0 0 0-4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+      <symbol id="i-sino" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 14V9a5 5 0 0 1 10 0v5l1.5 1.5h-13z"/><path d="M8.5 17.5a1.7 1.7 0 0 0 3 0"/></g></symbol>
+      <symbol id="i-mais" viewBox="0 0 20 20"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+      <symbol id="i-lapis" viewBox="0 0 20 20"><path d="M4 16l1-4 8-8 3 3-8 8zM11.5 5.5l3 3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+      <symbol id="i-lixo" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 6h12M8 6V4h4v2M6 6l1 10h6l1-10"/></g></symbol>
+      <symbol id="i-relogio" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="M10 6v4l2.5 2"/></g></symbol>
+      <symbol id="i-cadeira" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M5 10V6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v4"/><path d="M3 10h14v3H3zM5 13v3M15 13v3"/></g></symbol>
+      <symbol id="i-ampulheta" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M6 3h8M6 17h8M7 3c0 4 6 4 6 7s-6 3-6 7M13 3c0 4-6 4-6 7s6 3 6 7"/></g></symbol>
+      <symbol id="i-imagem" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="2.5" y="4" width="15" height="12" rx="2"/><circle cx="7" cy="8.5" r="1.5"/><path d="M3 14l4.5-4 3.5 3 2.5-2 4 3.5"/></g></symbol>
+      <symbol id="i-baixar" viewBox="0 0 20 20"><path d="M10 3v10M6 9l4 4 4-4M4 17h12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-sair" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4H4.5v12H8M12 6.5L15.5 10 12 13.5M15.5 10H7.5"/></g></symbol>
+      <symbol id="i-chave" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="7" cy="10" r="3.5"/><path d="M10.5 10H17M14.5 10v2.5M17 10v2"/></g></symbol>
+      <symbol id="i-seta" viewBox="0 0 20 20"><path d="M12 5l-5 5 5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-alerta" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="M10 6.5v4"/></g><circle cx="10" cy="13.5" r="1" fill="currentColor"/></symbol>
+      <symbol id="i-certificado" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="3" y="3.5" width="14" height="10" rx="1.5"/><path d="M6.5 7h7M6.5 10h4"/><circle cx="13.5" cy="13.5" r="2.2"/><path d="M12.3 15.4L11.5 18l2-1 2 1-.8-2.6"/></g></symbol>
+      <symbol id="i-relatorio" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3.5 16.5h13"/><path d="M6 14V9M10 14V5M14 14v-3"/></g></symbol>
+      <symbol id="i-arquivo" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M5 2.5h6.5L15.5 6.5V17.5H5z"/><path d="M11.5 2.5v4h4"/></g></symbol>
+      <symbol id="i-nota" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3.5h12v9l-4 4H4z"/><path d="M12 16.5v-4h4M7 7.5h6M7 10.5h3"/></g></symbol>
+      <symbol id="i-tela-cheia" viewBox="0 0 20 20"><path d="M3.5 7.5v-4h4M12.5 3.5h4v4M16.5 12.5v4h-4M7.5 16.5h-4v-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-check" viewBox="0 0 20 20"><path d="M4.5 10.5l3.5 3.5 7.5-8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-microsoft" viewBox="0 0 20 20"><rect x="2" y="2" width="7.5" height="7.5" fill="#F25022"/><rect x="10.5" y="2" width="7.5" height="7.5" fill="#7FBA00"/><rect x="2" y="10.5" width="7.5" height="7.5" fill="#00A4EF"/><rect x="10.5" y="10.5" width="7.5" height="7.5" fill="#FFB900"/></symbol>
+    </defs>
+  </svg>
 
-  <!-- ============================================================
-       LOGIN / CADASTRO
-       ============================================================ -->
-  <div id="tela-login" class="tela-login">
-    <div class="card login-card">
-      <div class="brand login-brand">
-        <span class="brand-dot"></span>
-        <span>Auditório Inteligente</span>
+  <div id="toast-area" class="toast-area" aria-live="polite"></div>
+
+  <!-- Login -->
+  <div id="tela-login" class="tela-login" hidden>
+    <aside class="login-lado" aria-hidden="true">
+      <svg class="login-arcos" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">
+        <circle cx="200" cy="70" r="9" fill="#fff" opacity=".9"/>
+        <path d="M120 120 Q200 190 280 120" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" opacity=".55"/>
+        <path d="M80 160 Q200 250 320 160" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" opacity=".35"/>
+        <path d="M40 200 Q200 310 360 200" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" opacity=".2"/>
+      </svg>
+      <div class="login-lado-texto">
+        <span>Faculdade de Computação e Informática</span>
+        <strong>Palestras, oficinas e semanas acadêmicas da FCI.</strong>
       </div>
+    </aside>
+    <main class="login-form-area">
+      <div class="login-caixa">
+        <div class="marca">
+          <svg width="40" height="40" aria-hidden="true"><use href="#simbolo"/></svg>
+          <div><strong>Auditório Inteligente</strong><span>Mackenzie · FCI</span></div>
+        </div>
 
-      <div class="login-abas">
-        <button type="button" class="login-aba active" data-login-aba="entrar">Entrar</button>
-        <button type="button" class="login-aba" data-login-aba="cadastro">Criar conta</button>
+        <div class="abas" role="tablist">
+          <button class="aba" type="button" role="tab" aria-selected="true" data-login-aba="entrar">Entrar</button>
+          <button class="aba" type="button" role="tab" aria-selected="false" data-login-aba="cadastro">Criar conta</button>
+        </div>
+
+        <form id="form-login" class="login-form" novalidate>
+          <label class="campo" for="login-email">E-mail<input id="login-email" name="email" type="email" autocomplete="username" required></label>
+          <label class="campo" for="login-senha">Senha<input id="login-senha" name="senha" type="password" autocomplete="current-password" required></label>
+          <button class="btn btn-primary btn-block" type="submit">Entrar</button>
+        </form>
+
+        <form id="form-cadastro" class="login-form" novalidate hidden>
+          <label class="campo" for="cad-nome">Nome completo<input id="cad-nome" name="nome" maxlength="150" autocomplete="name" required></label>
+          <label class="campo" for="cad-email">E-mail<input id="cad-email" name="email" type="email" autocomplete="email" required></label>
+          <div class="linha-campos">
+            <label class="campo" for="cad-ra">RA<input id="cad-ra" name="ra" inputmode="numeric" autocomplete="off" maxlength="9" placeholder="0000-0000" required pattern="\d{4}-?\d{4}"><span class="campo-erro" data-erro-ra hidden></span></label>
+            <label class="campo" for="cad-mod">Você estuda<select id="cad-mod" name="modalidade"><option value="PRESENCIAL">Presencial</option><option value="EAD">EaD</option></select></label>
+          </div>
+          <p class="texto-ajuda">O RA são os 8 números do seu cartão do Mackenzie. É com ele que a porta registra sua presença.</p>
+          <label class="campo" for="cad-senha">Senha<input id="cad-senha" name="senha" type="password" minlength="6" autocomplete="new-password" required><span class="campo-dica">Pelo menos 6 caracteres.</span></label>
+          <button class="btn btn-primary btn-block" type="submit">Criar conta</button>
+          <p class="texto-ajuda">Toda conta nova entra como participante. Organizadores mudam o papel depois, se precisar.</p>
+        </form>
+
+        <div id="bloco-microsoft" hidden>
+          <div class="divisor"><span>ou</span></div>
+          <a id="btn-microsoft" class="btn btn-secondary btn-block" href="#"><svg width="16" height="16" aria-hidden="true"><use href="#i-microsoft"/></svg>Entrar com Microsoft</a>
+        </div>
+
+        <p class="aviso-servidor" id="aviso-servidor" hidden>O servidor estava em repouso e está ligando. Isso leva até um minuto na primeira vez.</p>
       </div>
-
-      <form id="form-login" class="form-card login-form">
-        <label>E-mail
-          <input type="text" name="email" required autocomplete="username" placeholder="seu@email.com" />
-        </label>
-        <label>Senha
-          <input type="password" name="senha" required autocomplete="current-password" />
-        </label>
-        <button type="submit" class="btn btn-primary btn-block">Entrar</button>
-      </form>
-
-      <form id="form-cadastro" class="form-card login-form" hidden>
-        <label>Nome completo
-          <input type="text" name="nome" required maxlength="150" />
-        </label>
-        <label>E-mail
-          <input type="email" name="email" required autocomplete="username" />
-        </label>
-        <label>Senha <small>(mínimo 6 caracteres)</small>
-          <input type="password" name="senha" required minlength="6" autocomplete="new-password" />
-        </label>
-        <button type="submit" class="btn btn-primary btn-block">Criar conta de participante</button>
-      </form>
-
-      <div id="bloco-microsoft" hidden>
-        <div class="divisor"><span>ou</span></div>
-        <a id="btn-microsoft" class="btn btn-microsoft btn-block" href="#">Entrar com Microsoft</a>
-      </div>
-    </div>
+    </main>
   </div>
 
-  <!-- ============================================================
-       SISTEMA (depois do login)
-       ============================================================ -->
-  <div id="app" hidden>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <div class="topbar-linha">
-        <div class="brand">
-          <span class="brand-dot"></span>
-          <span>Auditório Inteligente</span>
-        </div>
-        <div class="usuario-area">
-          <button type="button" id="btn-sino" class="btn-sino" title="Notificações">
-            <span id="sino-icone"></span>
-            <span id="sino-contador" class="sino-contador" hidden>0</span>
+  <!-- Sistema -->
+  <div id="app" class="app-shell" hidden>
+    <aside class="menu-lateral" id="menu-lateral" hidden>
+      <div class="menu-lateral-topo">
+        <svg width="34" height="34" aria-hidden="true"><use href="#simbolo"/></svg>
+        <div><strong>Auditório Inteligente</strong><span class="texto-ajuda">Mackenzie · FCI</span></div>
+      </div>
+      <nav id="menu-itens" aria-label="Menu principal"></nav>
+    </aside>
+
+    <div class="area-trabalho">
+      <header class="topo">
+        <a class="marca marca-topo" href="#" id="marca-topo">
+          <svg width="30" height="30" aria-hidden="true"><use href="#simbolo"/></svg>
+          <strong>Auditório Inteligente</strong>
+        </a>
+        <nav class="topo-nav" id="topo-nav" aria-label="Menu principal" hidden></nav>
+        <div class="topo-espaco"></div>
+        <a class="btn-icon sino" href="#avisos" id="btn-sino" aria-label="Avisos">
+          <svg width="20" height="20" aria-hidden="true"><use href="#i-sino"/></svg>
+          <span class="sino-contador" id="sino-contador" hidden></span>
+        </a>
+        <div class="conta">
+          <button class="conta-botao" type="button" id="conta-botao" aria-haspopup="menu" aria-expanded="false">
+            <span class="avatar avatar-sm" id="conta-iniciais"></span>
+            <span class="conta-nome"><b id="conta-nome"></b><small id="conta-papel"></small></span>
           </button>
-          <span id="usuario-nome" class="usuario-nome"></span>
-          <span id="usuario-papel"></span>
-          <button type="button" id="btn-trocar-senha" class="btn btn-ghost btn-sm">Trocar senha</button>
-          <button type="button" id="btn-sair" class="btn btn-ghost btn-sm">Sair</button>
+          <div class="conta-menu" id="conta-menu" role="menu" hidden>
+            <button type="button" role="menuitem" id="btn-perfil"><svg width="16" height="16" aria-hidden="true"><use href="#i-pessoa"/></svg>Meu perfil</button>
+            <button type="button" role="menuitem" id="btn-trocar-senha"><svg width="16" height="16" aria-hidden="true"><use href="#i-chave"/></svg>Trocar senha</button>
+            <button type="button" role="menuitem" id="btn-sair"><svg width="16" height="16" aria-hidden="true"><use href="#i-sair"/></svg>Sair</button>
+          </div>
         </div>
-      </div>
-      <nav class="tabs" id="tabs">
-        <button class="tab-btn" data-tab="dashboard" data-papeis="ORGANIZADOR">Dashboard</button>
-        <button class="tab-btn" data-tab="catalogo" data-papeis="ORGANIZADOR ASSISTENTE PARTICIPANTE">Catálogo</button>
-        <button class="tab-btn" data-tab="minhas" data-papeis="ORGANIZADOR ASSISTENTE PARTICIPANTE">Minhas inscrições</button>
-        <button class="tab-btn" data-tab="porta" data-papeis="ORGANIZADOR ASSISTENTE">Porta do evento</button>
-        <button class="tab-btn" data-tab="campus" data-papeis="ORGANIZADOR">Campus</button>
-        <button class="tab-btn" data-tab="predios" data-papeis="ORGANIZADOR">Prédios</button>
-        <button class="tab-btn" data-tab="espacos" data-papeis="ORGANIZADOR">Espaços</button>
-        <button class="tab-btn" data-tab="eventos" data-papeis="ORGANIZADOR">Eventos</button>
-        <button class="tab-btn" data-tab="sessoes" data-papeis="ORGANIZADOR">Sessões</button>
-        <button class="tab-btn" data-tab="usuarios" data-papeis="ORGANIZADOR">Usuários</button>
-        <button class="tab-btn" data-tab="notificacoes" data-papeis="ORGANIZADOR ASSISTENTE PARTICIPANTE">Notificações</button>
-      </nav>
+      </header>
+      <main class="pagina" id="pagina" tabindex="-1"></main>
     </div>
-  </header>
-
-
-  <main class="container">
-
-    <!-- CAMPUS -->
-    <section class="tab-panel" id="panel-campus">
-      <div class="grid">
-        <form class="card form-card" id="form-campus">
-          <h2>Novo Campus</h2>
-          <input type="hidden" name="id" />
-          <label>Nome *
-            <input type="text" name="nome" required maxlength="120" placeholder="Ex.: Campus Higienópolis" />
-          </label>
-          <label>Cidade
-            <input type="text" name="cidade" maxlength="120" placeholder="Ex.: São Paulo" />
-          </label>
-          <label class="checkbox-label">
-            <input type="checkbox" name="ativo" checked />
-            Ativo
-          </label>
-          <div class="form-actions">
-            <button type="submit" class="btn btn-primary">Salvar</button>
-            <button type="button" class="btn btn-ghost" data-cancel-edit>Cancelar edição</button>
-          </div>
-        </form>
-
-        <div class="card list-card">
-          <h2>Campus cadastrados</h2>
-          <table class="data-table">
-            <thead><tr><th>Nome</th><th>Cidade</th><th>Status</th><th></th></tr></thead>
-            <tbody id="list-campus"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- PREDIOS -->
-    <section class="tab-panel" id="panel-predios">
-      <div class="grid">
-        <form class="card form-card" id="form-predio">
-          <h2>Novo Prédio</h2>
-          <input type="hidden" name="id" />
-          <label>Campus *
-            <select name="campusId" required></select>
-          </label>
-          <label>Nome *
-            <input type="text" name="nome" required maxlength="120" placeholder="Ex.: Prédio 31" />
-          </label>
-          <label class="checkbox-label">
-            <input type="checkbox" name="ativo" checked />
-            Ativo
-          </label>
-          <div class="form-actions">
-            <button type="submit" class="btn btn-primary">Salvar</button>
-            <button type="button" class="btn btn-ghost" data-cancel-edit>Cancelar edição</button>
-          </div>
-        </form>
-
-        <div class="card list-card">
-          <h2>Prédios cadastrados</h2>
-          <table class="data-table">
-            <thead><tr><th>Nome</th><th>Campus</th><th>Status</th><th></th></tr></thead>
-            <tbody id="list-predios"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- ESPACOS -->
-    <section class="tab-panel" id="panel-espacos">
-      <div class="grid">
-        <form class="card form-card" id="form-espaco">
-          <h2>Novo Espaço</h2>
-          <input type="hidden" name="id" />
-          <label>Nome *
-            <input type="text" name="nome" required maxlength="150" placeholder="Ex.: Auditório Ruy Barbosa" />
-          </label>
-          <label>Tipo *
-            <select name="tipo" required>
-              <option value="FISICO">Físico</option>
-              <option value="ONLINE">Online</option>
-              <option value="HIBRIDO">Híbrido</option>
-            </select>
-          </label>
-
-          <div data-group="fisico">
-            <label>Prédio *
-              <select name="predioId"></select>
-            </label>
-            <label>Capacidade *
-              <input type="number" name="capacidade" min="1" placeholder="Ex.: 150" />
-            </label>
-          </div>
-
-          <label>Recursos <small>(separados por vírgula)</small>
-            <input type="text" name="recursos" placeholder="Ex.: multimidia, notebooks" />
-          </label>
-
-          <div data-group="online">
-            <label>Plataforma online *
-              <input type="text" name="plataformaOnline" maxlength="80" placeholder="Ex.: Teams" />
-            </label>
-            <label>Link online
-              <input type="text" name="linkOnline" maxlength="500" placeholder="https://..." />
-            </label>
-          </div>
-
-          <label>Status
-            <select name="status">
-              <option value="ATIVO">Ativo</option>
-              <option value="INATIVO">Inativo</option>
-            </select>
-          </label>
-          <label>Observação
-            <textarea name="observacao" rows="2" placeholder="Detalhes adicionais"></textarea>
-          </label>
-          <div class="form-actions">
-            <button type="submit" class="btn btn-primary">Salvar</button>
-            <button type="button" class="btn btn-ghost" data-cancel-edit>Cancelar edição</button>
-          </div>
-        </form>
-
-        <div class="card list-card">
-          <h2>Espaços cadastrados</h2>
-          <table class="data-table">
-            <thead><tr><th>Nome</th><th>Tipo</th><th>Local</th><th>Status</th><th></th></tr></thead>
-            <tbody id="list-espacos"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- EVENTOS -->
-    <section class="tab-panel" id="panel-eventos">
-      <div class="grid">
-        <form class="card form-card" id="form-evento">
-          <h2>Novo Evento</h2>
-          <input type="hidden" name="id" />
-          <label>Título *
-            <input type="text" name="titulo" required maxlength="200" placeholder="Ex.: Semana da FCI" />
-          </label>
-          <label>Descrição
-            <textarea name="descricao" rows="2" placeholder="Descrição do evento"></textarea>
-          </label>
-          <label>Data de início *
-            <input type="date" name="dataInicio" required />
-          </label>
-          <label>Data de fim *
-            <input type="date" name="dataFim" required />
-          </label>
-          <div class="form-actions">
-            <button type="submit" class="btn btn-primary">Salvar</button>
-            <button type="button" class="btn btn-ghost" data-cancel-edit>Cancelar edição</button>
-          </div>
-        </form>
-
-        <div class="card list-card">
-          <h2>Gestão de Eventos</h2>
-          <table class="data-table">
-            <thead><tr><th>Título</th><th>Período</th><th>Status</th><th></th></tr></thead>
-            <tbody id="list-eventos"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- SESSOES -->
-    <section class="tab-panel" id="panel-sessoes">
-      <div class="card" style="margin-bottom:16px;">
-        <label>Evento selecionado *
-          <select id="sessao-evento-select"></select>
-        </label>
-      </div>
-
-      <div class="grid">
-        <form class="card form-card" id="form-sessao">
-          <h2>Nova Sessão</h2>
-          <input type="hidden" name="id" />
-          <label>Título *
-            <input type="text" name="titulo" required maxlength="200" placeholder="Ex.: Palestra de abertura" />
-          </label>
-          <label>Descrição
-            <textarea name="descricao" rows="2"></textarea>
-          </label>
-          <label>Tipo *
-            <select name="tipo" required>
-              <option value="PALESTRA">Palestra</option>
-              <option value="OFICINA">Oficina</option>
-              <option value="HACKATHON">Hackathon</option>
-              <option value="SEMINARIO">Seminário</option>
-              <option value="WORKSHOP">Workshop</option>
-              <option value="VISITA_TECNICA">Visita técnica</option>
-              <option value="OUTRO">Outro</option>
-            </select>
-          </label>
-
-          <div class="two-col">
-            <label>Data de início *
-              <input type="date" name="dataInicio" required />
-            </label>
-            <label>Hora de início *
-              <input type="time" name="horaInicio" required />
-            </label>
-          </div>
-          <div class="two-col">
-            <label>Data de fim *
-              <input type="date" name="dataFim" required />
-            </label>
-            <label>Hora de fim *
-              <input type="time" name="horaFim" required />
-            </label>
-          </div>
-
-          <label>Espaço *
-            <select name="espacoId" required></select>
-          </label>
-          <label>Palestrante
-            <input type="text" name="nomePalestrante" maxlength="200" />
-          </label>
-          <label>Monitor
-            <input type="text" name="nomeMonitor" maxlength="200" />
-          </label>
-          <label>Vagas *
-            <input type="number" name="vagas" min="1" required />
-          </label>
-          <div class="form-actions">
-            <button type="submit" class="btn btn-primary">Salvar</button>
-            <button type="button" class="btn btn-ghost" data-cancel-edit>Cancelar edição</button>
-          </div>
-        </form>
-
-        <div class="card list-card">
-          <h2>Sessões do evento</h2>
-          <table class="data-table">
-            <thead><tr><th>Título</th><th>Quando</th><th>Espaço</th><th></th></tr></thead>
-            <tbody id="list-sessoes"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- DASHBOARD (organizador) -->
-    <section class="tab-panel" id="panel-dashboard">
-      <div class="card">
-        <div class="card-titulo-linha">
-          <h2>Inscrições por evento e sessão</h2>
-          <button type="button" class="btn btn-ghost btn-sm" id="btn-atualizar-dashboard">Atualizar</button>
-        </div>
-        <div id="dashboard-conteudo"></div>
-      </div>
-      <div class="card" id="card-inscritos" style="margin-top:16px;" hidden>
-        <div class="card-titulo-linha">
-          <h2 id="inscritos-titulo">Inscritos</h2>
-          <label class="filtro-inline">Status
-            <select id="inscritos-filtro-status">
-              <option value="">Todos</option>
-              <option value="CONFIRMADA">Confirmadas</option>
-              <option value="EM_ESPERA">Fila de espera</option>
-              <option value="CANCELADA">Canceladas</option>
-            </select>
-          </label>
-        </div>
-        <table class="data-table">
-          <thead><tr><th>Nome</th><th>E-mail</th><th>Situação</th><th>Desde</th><th></th></tr></thead>
-          <tbody id="lista-inscritos"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- CATALOGO -->
-    <section class="tab-panel" id="panel-catalogo">
-      <form class="card form-card filtros" id="form-filtros">
-        <label>Evento
-          <select name="eventoId"><option value="">Todos</option></select>
-        </label>
-        <label>Tipo
-          <select name="tipo">
-            <option value="">Todos</option>
-            <option value="PALESTRA">Palestra</option>
-            <option value="OFICINA">Oficina</option>
-            <option value="HACKATHON">Hackathon</option>
-            <option value="SEMINARIO">Seminário</option>
-            <option value="WORKSHOP">Workshop</option>
-            <option value="VISITA_TECNICA">Visita técnica</option>
-            <option value="OUTRO">Outro</option>
-          </select>
-        </label>
-        <label>Formato
-          <select name="tipoEspaco">
-            <option value="">Todos</option>
-            <option value="FISICO">Presencial</option>
-            <option value="ONLINE">Online</option>
-            <option value="HIBRIDO">Híbrido</option>
-          </select>
-        </label>
-        <label>De
-          <input type="date" name="dataDe" />
-        </label>
-        <label>Até
-          <input type="date" name="dataAte" />
-        </label>
-        <label class="filtro-texto">Buscar
-          <input type="text" name="texto" placeholder="título, palestrante, local..." />
-        </label>
-        <label class="checkbox-label">
-          <input type="checkbox" name="somenteComVagas" />
-          Só com vagas
-        </label>
-        <div class="form-actions">
-          <button type="submit" class="btn btn-primary">Filtrar</button>
-          <button type="button" class="btn btn-ghost" id="btn-limpar-filtros">Limpar</button>
-        </div>
-      </form>
-      <div id="catalogo-lista" class="catalogo-lista"></div>
-    </section>
-
-    <!-- MINHAS INSCRICOES -->
-    <section class="tab-panel" id="panel-minhas">
-      <div class="card">
-        <div class="sub-abas" id="minhas-abas">
-          <button type="button" class="sub-aba active" data-momento="EM_ANDAMENTO">Atual</button>
-          <button type="button" class="sub-aba" data-momento="FUTURA">Inscrito</button>
-          <button type="button" class="sub-aba" data-momento="ENCERRADA">Já participei</button>
-          <button type="button" class="sub-aba" data-momento="CANCELADAS">Canceladas</button>
-        </div>
-        <div id="minhas-lista"></div>
-      </div>
-    </section>
-
-    <!-- PORTA DO EVENTO (assistente) -->
-    <section class="tab-panel" id="panel-porta">
-      <div class="card">
-        <div class="card-titulo-linha">
-          <h2>Sessões de hoje</h2>
-          <button type="button" class="btn btn-ghost btn-sm" id="btn-atualizar-porta">Atualizar</button>
-        </div>
-        <p class="texto-ajuda">O registro de extras abre quando a sessão começa e só funciona se houver vaga livre.</p>
-        <div id="porta-lista"></div>
-      </div>
-    </section>
-
-    <!-- USUARIOS (organizador) -->
-    <section class="tab-panel" id="panel-usuarios">
-      <div class="card">
-        <h2>Usuários e papéis</h2>
-        <p class="texto-ajuda">Para criar um assistente, peça para a pessoa criar a conta (ou entrar com Microsoft) e mude o papel aqui. A mudança vale na próxima vez que ela abrir ou recarregar o sistema.</p>
-        <table class="data-table">
-          <thead><tr><th>Nome</th><th>E-mail</th><th>Login</th><th>Papel</th></tr></thead>
-          <tbody id="lista-usuarios"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- NOTIFICACOES -->
-    <section class="tab-panel" id="panel-notificacoes">
-      <div class="card">
-        <div class="card-titulo-linha">
-          <h2>Notificações</h2>
-          <button type="button" class="btn btn-ghost btn-sm" id="btn-marcar-todas">Marcar todas como lidas</button>
-        </div>
-        <div id="notificacoes-lista"></div>
-      </div>
-    </section>
-
-  </main>
   </div>
 
-  <script src="js/app.js"></script>
-  <script src="js/inscricoes.js"></script>
-  <script src="js/auth.js"></script>
+  <dialog class="modal" id="modal"></dialog>
+
+  <script src="js/capas.js"></script>
+  <script src="js/base.js"></script>
+  <script src="js/telas/participante.js"></script>
+  <script src="js/telas/gestao.js"></script>
+  <script src="js/telas/locais.js"></script>
+  <script src="js/telas/porta.js"></script>
+  <script src="js/telas/sessao.js"></script>
+  <script src="js/telas/relatorios.js"></script>
+  <script src="js/inicio.js"></script>
 </body>
 </html>
